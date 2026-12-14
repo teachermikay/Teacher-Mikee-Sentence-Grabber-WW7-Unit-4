@@ -1,0 +1,3769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>SENTENCE GRABBER! The Claw Machine Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --primary: #FF595E;
+    --secondary: #FFCA3A;
+    --success: #8AC926;
+    --info: #1982C4;
+    --purple: #6A4C93;
+    --dark: #1D1E2C;
+    --light: #FFFDF7;
+    --shadow-soft: 0 10px 25px rgba(0,0,0,0.25);
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    font-family: 'Balsamiq Sans', 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+    background-color: #161824;
+    color: var(--dark);
+  }
+
+  /* Arcade Button Styles (Bold & Prominent) */
+  .btn-arcade {
+    font-family: 'Fredoka', 'Balsamiq Sans', sans-serif;
+    font-weight: 700;
+    border: 3.5px solid #ffffff;
+    border-radius: 20px;
+    padding: clamp(7px, 1.1dvh, 11px) clamp(12px, 1.4vw, 20px);
+    font-size: clamp(0.84rem, 1.25vw, 1.18rem);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 6px 14px rgba(0,0,0,0.25);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    text-shadow: 1px 2px 0 rgba(0,0,0,0.3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .btn-arcade:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.07);
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 10px 18px rgba(0,0,0,0.3);
+  }
+
+  .btn-arcade:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .btn-arcade:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(65%);
+  }
+
+  .btn-red { background: linear-gradient(180deg, #ff7075 0%, #e63946 100%); }
+  .btn-yellow { background: linear-gradient(180deg, #ffe066 0%, #f4a261 100%); color: #2b2100; text-shadow: none; }
+  .btn-green { background: linear-gradient(180deg, #a7e043 0%, #55a630 100%); }
+  .btn-blue { background: linear-gradient(180deg, #4ea8de 0%, #1982c4 100%); }
+  .btn-purple { background: linear-gradient(180deg, #9d4edd 0%, #6a4c93 100%); }
+  .btn-gray { background: linear-gradient(180deg, #8d99ae 0%, #5c677d 100%); }
+  .btn-orange { background: linear-gradient(180deg, #ff9e00 0%, #e85d04 100%); }
+  .btn-sm { padding: clamp(5px, 0.8dvh, 7px) clamp(10px, 1vw, 14px); font-size: clamp(0.76rem, 1vw, 0.96rem); border-width: 3px; border-radius: 14px; }
+  .btn-xs { padding: 4px 10px; font-size: clamp(0.72rem, 0.88vw, 0.88rem); border-width: 2.5px; border-radius: 12px; }
+
+  /* Glow Pulse for Active LET'S LEARN Button */
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 12px #ffca3a, 0 0 24px #ffca3a, 0 4px 0 rgba(0,0,0,0.35); transform: scale(1); }
+    50% { box-shadow: 0 0 24px #fff, 0 0 42px #ffca3a, 0 4px 0 rgba(0,0,0,0.35); transform: scale(1.04); }
+  }
+  .btn-glow-active {
+    animation: pulseGlow 1.5s infinite ease-in-out;
+    background: linear-gradient(180deg, #ffea00 0%, #ff9e00 100%) !important;
+    color: #1d1e2c !important;
+    text-shadow: none !important;
+  }
+
+  /* Screen Management */
+  .screen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* ================= PORTRAIT ORIENTATION WARNING OVERLAY ================= */
+  #portrait-warning-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(8px);
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px;
+    color: #fff;
+    gap: 18px;
+  }
+
+  @media (orientation: portrait) and (max-width: 900px) {
+    body.enforce-landscape #portrait-warning-overlay {
+      display: flex;
+    }
+  }
+
+  .rotate-icon-anim {
+    font-size: 4.5rem;
+    animation: tiltDevice 2s infinite ease-in-out;
+  }
+  @keyframes tiltDevice {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-90deg); }
+  }
+
+  /* ================= 1. MAIN MENU (Dominant Logo) ================= */
+  #menu-screen {
+    background-image: url('mainbg.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(1.2dvh, env(safe-area-inset-top)) 2.5vw max(1.8dvh, env(safe-area-inset-bottom));
+  }
+
+  .menu-top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    z-index: 6;
+    flex-shrink: 0;
+  }
+
+  .logo-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-height: 68dvh;
+    min-height: 0;
+    z-index: 3;
+    padding: 0 1vw;
+    animation: floatLogo 3.6s ease-in-out infinite;
+  }
+
+  @keyframes floatLogo {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .logo-container img {
+    max-width: min(94vw, 1180px);
+    max-height: 66dvh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 24px rgba(0,0,0,0.48));
+  }
+
+  .menu-buttons-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 18px;
+    z-index: 5;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 1120px;
+  }
+
+  .menu-buttons-row .btn-arcade {
+    padding: clamp(11px, 1.5dvh, 15px) clamp(18px, 2vw, 24px);
+    font-size: clamp(0.98rem, 1.45vw, 1.35rem);
+    border-radius: 22px;
+    min-width: clamp(185px, 18vw, 220px);
+  }
+
+  /* Decorative Arcade Twinkles */
+  .sparkle-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .sparkle {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: radial-gradient(circle, #fff 15%, #ffca3a 60%, transparent 75%);
+    border-radius: 50%;
+    animation: twinkle 3s infinite ease-in-out;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.7); }
+    50% { opacity: 0.95; transform: scale(1.35); }
+  }
+
+  /* ================= 2. GAMEPLAY SCREEN (Shared Base) ================= */
+  #game-screen {
+    background-image: url('gamebg.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: max(0.8dvh, env(safe-area-inset-top)) 1.2vw max(0.9dvh, env(safe-area-inset-bottom));
+    gap: clamp(5px, 0.8dvh, 8px);
+  }
+  #game-screen.active {
+    display: flex;
+  }
+
+  /* Top HUD Bar */
+  .game-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 253, 247, 0.96);
+    border: 3.5px solid #ffca3a;
+    border-radius: 18px;
+    padding: clamp(4px, 0.7dvh, 7px) clamp(10px, 1.2vw, 14px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    gap: 8px;
+    flex-wrap: nowrap;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: clamp(6px, 0.8vw, 10px);
+    flex-wrap: nowrap;
+  }
+
+  .hud-badge {
+    background: #1982c4;
+    color: #fff;
+    padding: clamp(4px, 0.65dvh, 6px) clamp(10px, 1vw, 14px);
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: clamp(0.78rem, 1.08vw, 1.1rem);
+    border: 2px solid #fff;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    white-space: nowrap;
+  }
+
+  /* Compact Rectangular Teaching Progress Indicator */
+  .presented-box {
+    background: #fff8e7;
+    color: #1d1e2c;
+    border: 2.5px solid #ff9e00;
+    border-radius: 11px;
+    padding: clamp(3px, 0.5dvh, 5px) clamp(8px, 0.9vw, 12px);
+    font-weight: 700;
+    font-size: clamp(0.78rem, 1.05vw, 1.05rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+    white-space: nowrap;
+  }
+  .presented-box span.count-num {
+    background: #ff9e00;
+    color: #fff;
+    padding: 1px 7px;
+    border-radius: 7px;
+    font-family: 'Fredoka', sans-serif;
+  }
+
+  .hud-badge.timer-badge {
+    background: #e63946;
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(0.95rem, 1.35vw, 1.32rem);
+    letter-spacing: 0.4px;
+  }
+
+  .hud-badge.score-badge {
+    background: #55a630;
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(0.9rem, 1.25vw, 1.2rem);
+  }
+
+  /* ================= SINGLE ARENA (Teaching Mode & Student Single Player) ================= */
+  .single-arena-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+    gap: clamp(6px, 0.85dvh, 10px);
+    width: 100%;
+    max-width: 2400px;
+    margin: 0 auto;
+  }
+
+  /* Expanded 2-Column Arena: Compact Clue on Left (~26%), HUGE Claw Machine on Right (~74%) */
+  .game-arena-expanded {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(220px, 26%) 1fr;
+    gap: clamp(10px, 1.2vw, 18px);
+    align-items: stretch;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Clue Panel */
+  .clue-panel {
+    background: rgba(255, 253, 247, 0.96);
+    border: 4px solid #4ea8de;
+    border-radius: 22px;
+    padding: clamp(8px, 1.1dvh, 14px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-soft);
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .panel-header-tag {
+    background: #1982c4;
+    color: #fff;
+    padding: 4px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: clamp(0.78rem, 1vw, 1.05rem);
+    margin-bottom: clamp(6px, 0.8dvh, 10px);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .clue-image-box {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border: 3px dashed #94a3b8;
+    border-radius: 16px;
+    padding: 8px;
+    overflow: hidden;
+  }
+
+  .clue-image-box img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+
+  .missing-clue-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #475569;
+    padding: 12px;
+    gap: 6px;
+  }
+  .missing-clue-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #64748b;
+  }
+
+  /* Typography Rule: Sentence & Clue Text Thinner/Regular Weight (400) */
+  .clue-sentence-box {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: #fff8e7;
+    border: 3.5px solid #ffca3a;
+    border-radius: 16px;
+    padding: clamp(10px, 1.4vw, 18px);
+    font-family: 'Balsamiq Sans', sans-serif;
+    font-size: clamp(1.1rem, 1.8vw, 1.85rem);
+    font-weight: 400;
+    line-height: 1.38;
+    color: #1d1e2c;
+    overflow-y: auto;
+  }
+
+  /* Enlarged Claw Machine Stage */
+  .machine-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    min-width: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .machine-wrapper {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    max-height: 100%;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Sized dynamically via JS to match exact rendered clawmachine.png bounds */
+  .machine-fitted-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .clawmachine-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 1;
+    position: relative;
+    display: block;
+  }
+
+  /* Spacious Glass Chamber Playfield Aligned Precisely Over clawmachine.png Window */
+  .glass-chamber {
+    position: absolute;
+    top: 23.2%;
+    left: 11.5%;
+    width: 77%;
+    height: 45.5%;
+    z-index: 3;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+  /* Animated Mechanical Claw Rig (Compact, Proportional Claw + Dynamic Retractable Cable) */
+  .claw-rig {
+    position: absolute;
+    top: 0%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: clamp(58px, 11.5%, 94px);
+    z-index: 8;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    will-change: left, top;
+  }
+
+  .claw-mount {
+    width: 34%;
+    height: 7px;
+    background: linear-gradient(180deg, #ff598f 0%, #2ec4b6 55%, #1a8fe3 100%);
+    border: 1.5px solid #2b2d42;
+    border-radius: 3px 3px 6px 6px;
+    box-shadow: 0 2px 3px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+    z-index: 2;
+  }
+
+  .claw-cable {
+    width: 4px;
+    height: 10px;
+    background: repeating-linear-gradient(
+      180deg,
+      #4a4e69 0px,
+      #4a4e69 3px,
+      #9a8c98 3px,
+      #9a8c98 6px
+    );
+    border-left: 1px solid #22223b;
+    border-right: 1px solid #22223b;
+    flex-shrink: 0;
+  }
+
+  .claw-head-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transform-origin: top center;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    margin-top: -2px;
+  }
+
+  .claw-head-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: bottom center;
+    display: block;
+    transition: transform 0.22s ease;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.28));
+  }
+
+  .claw-pincer {
+    position: absolute;
+    bottom: 6%;
+    width: 18%;
+    height: 44%;
+    background: linear-gradient(180deg, #4cc9f0 0%, #4361ee 100%);
+    border: 2px solid #2b2d42;
+    border-radius: 8px;
+    opacity: 0;
+    transition: transform 0.22s ease, opacity 0.18s ease;
+  }
+  .claw-pincer.left {
+    left: 12%;
+    transform-origin: top center;
+    transform: rotate(24deg);
+  }
+  .claw-pincer.right {
+    right: 12%;
+    transform-origin: top center;
+    transform: rotate(-24deg);
+  }
+  .claw-rig.grabbing .claw-head-wrapper {
+    transform: scaleX(0.82) scaleY(1.07);
+  }
+  .claw-rig.grabbing .claw-pincer {
+    opacity: 0.92;
+  }
+  .claw-rig.grabbing .claw-pincer.left {
+    transform: rotate(-20deg) translateX(6px);
+  }
+  .claw-rig.grabbing .claw-pincer.right {
+    transform: rotate(20deg) translateX(-6px);
+  }
+
+  .claw-carried-slot {
+    position: absolute;
+    top: 72%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9;
+    pointer-events: none;
+  }
+
+  /* Word Capsules (Regular 400 font weight, dynamically sized by responsive grid engine) */
+  .word-capsule {
+    position: absolute;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: 'Balsamiq Sans', sans-serif;
+    font-weight: 400;
+    font-size: clamp(0.95rem, 1.35vw, 1.42rem);
+    line-height: 1.15;
+    color: #1d1e2c;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.24), inset 0 3px 6px rgba(255,255,255,0.65);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease;
+    z-index: 4;
+    touch-action: manipulation;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .word-capsule:hover:not(.disabled):not(.grabbed) {
+    transform: scale(1.07) !important;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.35), 0 0 12px #ffca3a;
+    z-index: 6;
+  }
+
+  .word-capsule.disabled {
+    cursor: default;
+  }
+
+  .word-capsule.collected-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.4);
+  }
+
+  /* Capsule Color Themes */
+  .cap-c0 { background: linear-gradient(180deg, #ffccd5 0%, #ff758f 100%); }
+  .cap-c1 { background: linear-gradient(180deg, #fff3b0 0%, #ffca3a 100%); }
+  .cap-c2 { background: linear-gradient(180deg, #caffbf 0%, #8ac926 100%); }
+  .cap-c3 { background: linear-gradient(180deg, #bde0fe 0%, #4ea8de 100%); }
+  .cap-c4 { background: linear-gradient(180deg, #e0aaff 0%, #b5179e 100%); color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,0.35); }
+  .cap-c5 { background: linear-gradient(180deg, #ffd6a5 0%, #f77f00 100%); }
+
+  /* Bottom Sentence Collection Tray */
+  .sentence-tray-container {
+    background: rgba(255, 253, 247, 0.96);
+    border: 4px solid #ff595e;
+    border-radius: 20px;
+    padding: clamp(6px, 0.9dvh, 10px) clamp(10px, 1.2vw, 14px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.2);
+    z-index: 20;
+    min-height: clamp(62px, 8.8dvh, 80px);
+    flex-shrink: 0;
+  }
+
+  .tray-words-area {
+    flex: 1;
+    min-height: clamp(44px, 6.2dvh, 54px);
+    background: #f1f5f9;
+    border: 2.5px dashed #94a3b8;
+    border-radius: 14px;
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    overflow-y: auto;
+    max-height: 13dvh;
+  }
+
+  .tray-placeholder {
+    color: #64748b;
+    font-size: clamp(0.88rem, 1.15vw, 1.12rem);
+    font-weight: 400;
+  }
+
+  /* Tray Word Chips: Regular font weight (400) so sentence text is lighter than bold buttons */
+  .tray-word-chip {
+    background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+    border: 2.5px solid #1982c4;
+    border-radius: 12px;
+    padding: 4px 11px;
+    font-family: 'Balsamiq Sans', sans-serif;
+    font-size: clamp(1rem, 1.45vw, 1.42rem);
+    font-weight: 400;
+    color: #1d1e2c;
+    box-shadow: 0 2.5px 0 #1982c4;
+    animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .tray-buttons {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ================= TWO PLAYER SIMULTANEOUS SPLIT-SCREEN ================= */
+  .two-player-split {
+    flex: 1;
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(8px, 1vw, 14px);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .two-player-split.active {
+    display: grid;
+  }
+
+  .player-pane {
+    background: rgba(255, 253, 247, 0.94);
+    border-radius: 20px;
+    padding: clamp(6px, 0.8dvh, 9px) clamp(8px, 0.9vw, 11px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 0;
+    min-width: 0;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+    position: relative;
+    overflow: hidden;
+  }
+  .player-pane.p1-pane {
+    border: 4px solid #e63946;
+  }
+  .player-pane.p2-pane {
+    border: 4px solid #1982c4;
+  }
+
+  .p-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: clamp(0.82rem, 1.1vw, 1.12rem);
+    flex-shrink: 0;
+    gap: 6px;
+  }
+  .p1-pane .p-header-bar { background: linear-gradient(90deg, #e63946, #ff758f); }
+  .p2-pane .p-header-bar { background: linear-gradient(90deg, #1982c4, #4ea8de); }
+
+  .p-middle-area {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 31% 1fr;
+    gap: 8px;
+    min-height: 0;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  .p-clue-box {
+    background: #f8fafc;
+    border: 2.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .p-clue-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .p-clue-sentence {
+    font-family: 'Balsamiq Sans', sans-serif;
+    font-weight: 400;
+    font-size: clamp(0.88rem, 1.25vw, 1.25rem);
+    line-height: 1.3;
+    color: #1d1e2c;
+    overflow-y: auto;
+  }
+
+  .p-machine-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    min-width: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .p-machine-wrapper {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    max-height: 100%;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .p-tray-bar {
+    background: #f1f5f9;
+    border: 2.5px solid #94a3b8;
+    border-radius: 14px;
+    padding: 5px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .p-tray-words {
+    min-height: clamp(34px, 4.5dvh, 42px);
+    max-height: 9dvh;
+    overflow-y: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .p-tray-words .tray-word-chip {
+    font-size: clamp(0.85rem, 1.15vw, 1.12rem);
+    padding: 3px 9px;
+  }
+
+  .p-tray-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* Inline Toast Inside Each Player Pane (Non-blocking!) */
+  .p-inline-toast {
+    position: absolute;
+    top: 46px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 7px 16px;
+    border-radius: 14px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #fff;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+    white-space: nowrap;
+  }
+  .p-inline-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(4px);
+  }
+
+  /* Feedback Toast Banner (Teaching Mode & Single Player) */
+  .feedback-banner {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    background: #fff;
+    border: 6px solid #ffca3a;
+    border-radius: 28px;
+    padding: 20px 32px;
+    text-align: center;
+    z-index: 90;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 90vw;
+  }
+  .feedback-banner.show {
+    display: flex;
+    animation: bannerPop 0.28s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes bannerPop {
+    to { transform: translate(-50%, -50%) scale(1); }
+  }
+
+  /* ================= MODALS & OVERLAYS (Viewport-Fitted, No Cropped Bottom Buttons!) ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: clamp(8px, 1.5dvh, 16px);
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--light);
+    border: 5px solid #ffca3a;
+    border-radius: 26px;
+    padding: clamp(14px, 2dvh, 22px) clamp(16px, 2.2vw, 26px);
+    max-width: 760px;
+    width: 100%;
+    max-height: 94dvh;
+    overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 1.4dvh, 15px);
+  }
+
+  .modal-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(1.25rem, 2.1vw, 1.95rem);
+    color: #e63946;
+    text-align: center;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 0.8dvh, 8px);
+    background: #f1f5f9;
+    padding: clamp(9px, 1.3dvh, 13px) clamp(12px, 1.5vw, 16px);
+    border-radius: 16px;
+    border: 2px solid #cbd5e1;
+  }
+
+  .form-label {
+    font-weight: 700;
+    font-size: clamp(0.92rem, 1.15vw, 1.05rem);
+    color: #1e293b;
+  }
+
+  .radio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+  }
+
+  .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: #fff;
+    border: 2.5px solid #cbd5e1;
+    border-radius: 13px;
+    padding: clamp(7px, 1dvh, 10px) 12px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: clamp(0.86rem, 1.05vw, 1rem);
+    transition: all 0.15s ease;
+  }
+  .radio-option:has(input:checked) {
+    border-color: #1982c4;
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .radio-option input {
+    width: 18px;
+    height: 18px;
+    accent-color: #1982c4;
+    flex-shrink: 0;
+  }
+
+  /* Minute Stepper Control (- 1 MIN +) */
+  .minute-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 2px 0;
+  }
+  .minute-display {
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    font-weight: 700;
+    background: #fff;
+    border: 3px solid #1982c4;
+    color: #1d1e2c;
+    padding: clamp(5px, 0.8dvh, 8px) 20px;
+    border-radius: 14px;
+    min-width: 155px;
+    text-align: center;
+  }
+
+  .modal-footer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .input-field {
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 2.5px solid #cbd5e1;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .two-col-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* ================= QR CODE POPUP STYLING ================= */
+  .qr-box-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #ffffff;
+    border: 3.5px dashed #1982c4;
+    border-radius: 20px;
+    padding: 16px;
+  }
+
+  #qr-canvas-container {
+    padding: 10px;
+    background: #ffffff;
+    border: 3.5px solid #1d1e2c;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #qr-canvas-container img,
+  #qr-canvas-container canvas {
+    display: block;
+    max-width: 210px;
+    max-height: 210px;
+  }
+
+  .qr-url-box {
+    width: 100%;
+    background: #f1f5f9;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    color: #0f172a;
+    word-break: break-all;
+    text-align: center;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .qr-local-warning {
+    background: #fff3cd;
+    border: 3px solid #f59e0b;
+    border-radius: 16px;
+    padding: 16px;
+    color: #78350f;
+    text-align: center;
+    line-height: 1.45;
+    font-size: 1.02rem;
+  }
+
+  /* ================= TOY REWARD MODAL (Teaching Mode Only) ================= */
+  .toys-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 6px 0;
+  }
+
+  .toy-card {
+    background: linear-gradient(180deg, #fff9db 0%, #ffe066 100%);
+    border: 4px solid #ff9e00;
+    border-radius: 22px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    min-height: 170px;
+  }
+
+  .toy-card:hover:not(.locked) {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 12px 25px rgba(255, 158, 0, 0.45);
+  }
+
+  .toy-card img {
+    width: clamp(84px, 11vw, 115px);
+    height: clamp(84px, 11vw, 115px);
+    object-fit: contain;
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,0.2));
+  }
+
+  .toy-points-reveal {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #e63946;
+    background: #fff;
+    padding: 3px 12px;
+    border-radius: 10px;
+    border: 2px solid #e63946;
+  }
+
+  /* ================= FULLSCREEN LET'S LEARN WINDOW (RESPONSIVE, NO CROPPING) ================= */
+  #teaching-board-modal {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    background: #1e293b;
+    z-index: 120;
+    display: none;
+    flex-direction: column;
+    padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
+    gap: 8px;
+    overflow: hidden;
+  }
+  #teaching-board-modal.open {
+    display: flex;
+  }
+
+  .tb-header {
+    background: #fffdf7;
+    border: 3.5px solid #ffca3a;
+    border-radius: 18px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .tb-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .color-swatches {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2.5px solid #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .swatch.active {
+    transform: scale(1.2);
+    outline: 3px solid #1d1e2c;
+  }
+
+  .pen-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .pen-slider-row input[type="range"] {
+    width: 90px;
+    cursor: pointer;
+  }
+
+  .tb-workspace {
+    flex: 1;
+    position: relative;
+    background: #ffffff;
+    border: 5px solid #4ea8de;
+    border-radius: 22px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(10px, 1.5dvh, 18px);
+    min-height: 0;
+  }
+
+  .tb-content-display {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: clamp(10px, 1.6dvh, 22px);
+    pointer-events: none;
+    text-align: center;
+    padding: 6px 18px;
+    min-height: 0;
+  }
+
+  .tb-clue-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 46dvh;
+    width: 100%;
+  }
+
+  .tb-clue-area img {
+    max-height: 100%;
+    max-width: min(55vw, 520px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 18px;
+    border: 3.5px solid #cbd5e1;
+    background: #f8fafc;
+    padding: 8px;
+  }
+
+  /* Thinner regular font weight (400) for sentence discussion display */
+  .tb-clue-text {
+    font-family: 'Balsamiq Sans', sans-serif;
+    font-size: clamp(1.3rem, 2.2vw, 2.2rem);
+    font-weight: 400;
+    color: #475569;
+    background: #f1f5f9;
+    padding: clamp(10px, 1.4dvh, 16px) clamp(18px, 2.2vw, 28px);
+    border-radius: 18px;
+    border: 3px dashed #94a3b8;
+    max-width: 90%;
+  }
+
+  .tb-target-sentence {
+    font-family: 'Balsamiq Sans', sans-serif;
+    font-size: clamp(1.75rem, 3.2vw, 3.3rem);
+    font-weight: 400;
+    color: #1d1e2c;
+    letter-spacing: 0.4px;
+    line-height: 1.32;
+    padding: clamp(12px, 1.8dvh, 20px) clamp(20px, 2.8vw, 34px);
+    background: #fffbeb;
+    border: 4px solid #ffca3a;
+    border-radius: 22px;
+    max-width: 92%;
+    flex-shrink: 0;
+  }
+
+  #tb-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* Winner & Final Scoreboard Styling */
+  .winner-trophy-badge {
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(1.35rem, 2.2vw, 2rem);
+    color: #d97706;
+    background: linear-gradient(180deg, #fef3c7, #fde68a);
+    border: 4px solid #f59e0b;
+    border-radius: 18px;
+    padding: 9px 20px;
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+    animation: pulseGlow 1.6s infinite ease-in-out;
+  }
+
+  .two-p-results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .p-result-card {
+    background: #fff;
+    border: 4px solid #cbd5e1;
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .p-result-card.winner-highlight {
+    border-color: #f59e0b;
+    background: #fffbeb;
+    box-shadow: 0 0 22px rgba(245, 158, 11, 0.55);
+    transform: scale(1.02);
+  }
+  .p-result-score-big {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #2b9348;
+  }
+
+  /* ================= PORTRAIT / NARROW SCREEN ADAPTATIONS ================= */
+  @media (orientation: portrait) {
+    .game-arena-expanded {
+      grid-template-columns: 1fr;
+      grid-template-rows: 24% 1fr;
+    }
+    .clue-panel {
+      flex-direction: row;
+      gap: 12px;
+    }
+    .panel-header-tag {
+      margin-bottom: 0;
+    }
+    .two-player-split.active {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    .tb-clue-area img {
+      max-width: 82vw;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PORTRAIT ROTATION HELPER OVERLAY ==================== -->
+<div id="portrait-warning-overlay">
+  <div class="rotate-icon-anim">📱</div>
+  <h2 style="font-family:'Fredoka',sans-serif; font-size:1.9rem; color:#ffca3a;">PLEASE ROTATE YOUR IPAD</h2>
+  <p style="font-size:1.15rem; max-width:440px; line-height:1.5;">
+    Turn your device to <strong>Landscape Mode</strong> so the claw machine, word capsules, and sentence tray fit clearly on your screen!
+  </p>
+</div>
+
+<!-- ==================== 1. MAIN MENU SCREEN ==================== -->
+<div id="menu-screen" class="screen active">
+  <div class="sparkle-layer" id="sparkle-layer"></div>
+
+  <div class="menu-top-bar">
+    <button class="btn-arcade btn-purple btn-sm" onclick="playSound('click'); openSettingsModal()">⚙️ REWARD SETTINGS</button>
+    <button class="btn-arcade btn-blue btn-sm" onclick="playSound('click'); toggleFullscreen()">⛶ FULLSCREEN</button>
+  </div>
+
+  <div class="logo-container">
+    <img src="titlelogo.png" alt="SENTENCE GRABBER! The Claw Machine Challenge - Made by Teacher Mikee">
+  </div>
+
+  <div class="menu-buttons-row">
+    <button class="btn-arcade btn-green" onclick="playSound('click'); openTeachingSetup()">🎓 TEACHING MODE</button>
+    <button class="btn-arcade btn-red" onclick="playSound('click'); openStudentSetup()">🕹️ STUDENT GAME</button>
+    <button class="btn-arcade btn-yellow" onclick="playSound('click'); openHowToPlay()">📖 HOW TO PLAY</button>
+    <button class="btn-arcade btn-blue" id="menu-sound-btn" onclick="toggleSound()">🔊 SOUND: ON</button>
+  </div>
+</div>
+
+<!-- ==================== 2. GAMEPLAY SCREEN ==================== -->
+<div id="game-screen" class="screen">
+  <!-- Top HUD -->
+  <div class="game-hud">
+    <div class="hud-group">
+      <button class="btn-arcade btn-gray btn-sm" onclick="playSound('click'); confirmExitToMenu()">🏠 MENU</button>
+      <button class="btn-arcade btn-orange btn-sm" id="btn-hud-return-setup" style="display:none;" onclick="playSound('click'); confirmReturnToStudentSetup()">↩️ RETURN TO GAME SCREEN</button>
+      <span class="hud-badge" id="hud-mode-label">TEACHING MODE</span>
+      <span class="hud-badge" id="hud-round-label">ROUND 1 / 7</span>
+      <!-- Compact Teaching Progress Indicator -->
+      <div class="presented-box" id="hud-presented-box" style="display:none;">
+        <span>PRESENTED:</span>
+        <span class="count-num" id="hud-presented-count">0 / 7</span>
+      </div>
+    </div>
+
+    <div class="hud-group" id="hud-center-status">
+      <span class="hud-badge score-badge" id="hud-single-score" style="display:none;">SCORE: 0</span>
+      <span class="hud-badge timer-badge" id="hud-timer" style="display:none;">⏱️ 01:00</span>
+    </div>
+
+    <div class="hud-group">
+      <button class="btn-arcade btn-purple btn-sm" id="btn-lets-learn" disabled onclick="playSound('click'); openTeachingBoard()">🧑‍🏫 LET'S LEARN</button>
+      <button class="btn-arcade btn-yellow btn-sm" id="btn-hud-reset" onclick="playSound('click'); resetSingleArenaRound()">🔄 RESET ROUND</button>
+      <button class="btn-arcade btn-blue btn-sm" id="game-sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="btn-arcade btn-gray btn-sm" onclick="playSound('click'); toggleFullscreen()">⛶</button>
+    </div>
+  </div>
+
+  <!-- A. SINGLE ARENA (Used by Teaching Mode & Student Single Player) -->
+  <div class="single-arena-wrapper" id="single-arena-wrapper">
+    <div class="game-arena-expanded">
+      <!-- Left: Picture Clue or Clue Sentence -->
+      <div class="clue-panel">
+        <div class="panel-header-tag" id="clue-panel-title">PICTURE CLUE</div>
+        <div class="clue-image-box" id="clue-image-container">
+          <img id="clue-img" src="1.png" alt="Picture Clue">
+          <div class="missing-clue-placeholder" id="missing-clue-box" style="display:none;">
+            <div class="missing-clue-icon">?</div>
+            <strong>Picture Clue Not Found</strong>
+            <span id="missing-clue-filename">Place image in folder</span>
+          </div>
+        </div>
+        <div class="clue-sentence-box" id="clue-sentence-container" style="display:none;"></div>
+      </div>
+
+      <!-- Right: Enlarged Proportional Interactive Claw Machine -->
+      <div class="machine-stage" id="machine-stage-0">
+        <div class="machine-wrapper" id="machine-wrapper-0">
+          <div class="machine-fitted-box" id="machine-fitted-0">
+            <img class="clawmachine-bg-img" id="clawmachine-img-0" src="clawmachine.png" alt="Claw Machine" onload="fitAllClawMachines()">
+            <div class="glass-chamber" id="glass-chamber-0">
+              <!-- Animated Claw Rig -->
+              <div class="claw-rig" id="claw-rig-0">
+                <div class="claw-mount"></div>
+                <div class="claw-cable" id="claw-cable-0"></div>
+                <div class="claw-head-wrapper">
+                  <img class="claw-head-img" src="claw.png" alt="Mechanical Claw">
+                  <div class="claw-pincer left"></div>
+                  <div class="claw-pincer right"></div>
+                </div>
+                <div class="claw-carried-slot" id="claw-carried-slot-0"></div>
+              </div>
+              <!-- Word capsules injected here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Sentence Collection Tray -->
+    <div class="sentence-tray-container">
+      <div class="tray-words-area" id="tray-words-area-0">
+        <span class="tray-placeholder">Tap a word capsule inside the claw machine to grab it!</span>
+      </div>
+      <div class="tray-buttons">
+        <button class="btn-arcade btn-orange" id="btn-undo-0" onclick="playSound('click'); undoLastWord(0)">↩ UNDO</button>
+        <button class="btn-arcade btn-yellow" id="btn-clear-0" onclick="playSound('click'); clearSentenceTray(0)">🧹 CLEAR</button>
+        <button class="btn-arcade btn-green" id="btn-check-0" onclick="checkSentenceAnswer(0)">✅ CHECK ANSWER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B. TWO PLAYER SIMULTANEOUS SPLIT-SCREEN ARENA -->
+  <div class="two-player-split" id="two-player-split">
+    <!-- LEFT SIDE: PLAYER 1 -->
+    <div class="player-pane p1-pane" id="pane-player-1">
+      <div class="p-inline-toast" id="toast-p1"></div>
+      <div class="p-header-bar">
+        <span>🔴 PLAYER 1</span>
+        <span id="p1-round-badge">ROUND 1</span>
+        <span id="p1-score-badge">PLAYER 1: 0 POINTS</span>
+      </div>
+
+      <div class="p-middle-area">
+        <div class="p-clue-box" id="p1-clue-box"></div>
+        <div class="p-machine-stage" id="machine-stage-1">
+          <div class="p-machine-wrapper" id="machine-wrapper-1">
+            <div class="machine-fitted-box" id="machine-fitted-1">
+              <img class="clawmachine-bg-img" id="clawmachine-img-1" src="clawmachine.png" alt="Player 1 Claw Machine" onload="fitAllClawMachines()">
+              <div class="glass-chamber" id="glass-chamber-1">
+                <div class="claw-rig" id="claw-rig-1">
+                  <div class="claw-mount"></div>
+                  <div class="claw-cable" id="claw-cable-1"></div>
+                  <div class="claw-head-wrapper">
+                    <img class="claw-head-img" src="claw.png" alt="Mechanical Claw">
+                    <div class="claw-pincer left"></div>
+                    <div class="claw-pincer right"></div>
+                  </div>
+                  <div class="claw-carried-slot" id="claw-carried-slot-1"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-tray-bar">
+        <div class="p-tray-words" id="tray-words-area-1">
+          <span class="tray-placeholder">Tap words to grab!</span>
+        </div>
+        <div class="p-tray-controls">
+          <button class="btn-arcade btn-orange btn-sm" id="btn-undo-1" onclick="playSound('click'); undoLastWord(1)">↩ UNDO</button>
+          <button class="btn-arcade btn-yellow btn-sm" id="btn-clear-1" onclick="playSound('click'); clearSentenceTray(1)">🧹 CLEAR</button>
+          <button class="btn-arcade btn-green btn-sm" id="btn-check-1" onclick="checkSentenceAnswer(1)">✅ CHECK ANSWER</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: PLAYER 2 -->
+    <div class="player-pane p2-pane" id="pane-player-2">
+      <div class="p-inline-toast" id="toast-p2"></div>
+      <div class="p-header-bar">
+        <span>🔵 PLAYER 2</span>
+        <span id="p2-round-badge">ROUND 1</span>
+        <span id="p2-score-badge">PLAYER 2: 0 POINTS</span>
+      </div>
+
+      <div class="p-middle-area">
+        <div class="p-clue-box" id="p2-clue-box"></div>
+        <div class="p-machine-stage" id="machine-stage-2">
+          <div class="p-machine-wrapper" id="machine-wrapper-2">
+            <div class="machine-fitted-box" id="machine-fitted-2">
+              <img class="clawmachine-bg-img" id="clawmachine-img-2" src="clawmachine.png" alt="Player 2 Claw Machine" onload="fitAllClawMachines()">
+              <div class="glass-chamber" id="glass-chamber-2">
+                <div class="claw-rig" id="claw-rig-2">
+                  <div class="claw-mount"></div>
+                  <div class="claw-cable" id="claw-cable-2"></div>
+                  <div class="claw-head-wrapper">
+                    <img class="claw-head-img" src="claw.png" alt="Mechanical Claw">
+                    <div class="claw-pincer left"></div>
+                    <div class="claw-pincer right"></div>
+                  </div>
+                  <div class="claw-carried-slot" id="claw-carried-slot-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-tray-bar">
+        <div class="p-tray-words" id="tray-words-area-2">
+          <span class="tray-placeholder">Tap words to grab!</span>
+        </div>
+        <div class="p-tray-controls">
+          <button class="btn-arcade btn-orange btn-sm" id="btn-undo-2" onclick="playSound('click'); undoLastWord(2)">↩ UNDO</button>
+          <button class="btn-arcade btn-yellow btn-sm" id="btn-clear-2" onclick="playSound('click'); clearSentenceTray(2)">🧹 CLEAR</button>
+          <button class="btn-arcade btn-green btn-sm" id="btn-check-2" onclick="checkSentenceAnswer(2)">✅ CHECK ANSWER</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Feedback Banner (Teaching Mode & Single Player) -->
+<div class="feedback-banner" id="feedback-banner">
+  <h2 id="feedback-title" style="font-size:1.75rem; color:#2b9348;">AWESOME JOB!</h2>
+  <p id="feedback-msg" style="font-size:1.15rem; font-weight:400;"></p>
+  <button class="btn-arcade btn-blue" id="feedback-close-btn" onclick="closeFeedbackBanner()">OK</button>
+</div>
+
+<!-- ==================== 3. TEACHING MODE SETUP MODAL ==================== -->
+<div class="modal-backdrop" id="teaching-setup-modal">
+  <div class="modal-card">
+    <h2 class="modal-title">🎓 TEACHING MODE SETUP</h2>
+
+    <div class="form-group">
+      <div class="form-label">1. Select Sentence Type:</div>
+      <div class="radio-grid">
+        <label class="radio-option">
+          <input type="radio" name="teach-type" value="single" checked onchange="toggleTeachPairOptions()">
+          <span>SINGLE SENTENCE TYPE (Picture Clue)</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="teach-type" value="pair" onchange="toggleTeachPairOptions()">
+          <span>SENTENCE A AND B TYPE</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group" id="teach-pair-options" style="display:none;">
+      <div class="form-label">2. Sentence A &amp; B Target Selection:</div>
+      <div class="radio-grid">
+        <label class="radio-option">
+          <input type="radio" name="teach-pair-dir" value="buildB" checked>
+          <span>Build Sentence B (Sentence A is Clue)</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="teach-pair-dir" value="buildA">
+          <span>Build Sentence A (Sentence B is Clue)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="modal-footer-actions">
+      <button class="btn-arcade btn-gray" onclick="playSound('click'); closeModal('teaching-setup-modal')">CANCEL</button>
+      <button class="btn-arcade btn-green" onclick="playSound('click'); startTeachingMode()">🚀 START TEACHING</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 4. STUDENT GAME SETUP MODAL ==================== -->
+<div class="modal-backdrop" id="student-setup-modal">
+  <div class="modal-card">
+    <h2 class="modal-title">🕹️ STUDENT GAME SETUP</h2>
+
+    <div class="form-group">
+      <div class="form-label">1. Select Game Mode:</div>
+      <div class="radio-grid">
+        <label class="radio-option">
+          <input type="radio" name="stu-mode" value="single" checked>
+          <span>👤 SINGLE PLAYER</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="stu-mode" value="two">
+          <span>👥 TWO PLAYER (Split-Screen Race)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="form-label">2. Select Sentence Type:</div>
+      <div class="radio-grid">
+        <label class="radio-option">
+          <input type="radio" name="stu-type" value="single" checked onchange="toggleStuPairDir()">
+          <span>SINGLE SENTENCE TYPE</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="stu-type" value="pair" onchange="toggleStuPairDir()">
+          <span>SENTENCE A AND B TYPE</span>
+        </label>
+      </div>
+      <div class="radio-grid" id="stu-pair-dir-box" style="display:none; margin-top:4px;">
+        <label class="radio-option">
+          <input type="radio" name="stu-pair-dir" value="buildB" checked>
+          <span>Build Sentence B (Sentence A is Clue)</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="stu-pair-dir" value="buildA">
+          <span>Build Sentence A (Sentence B is Clue)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="form-label" style="text-align:center;">3. Game Timer (Minutes):</div>
+      <div class="minute-stepper">
+        <button type="button" class="btn-arcade btn-red btn-sm" onclick="playSound('click'); adjustSetupMinutes(-1)">➖</button>
+        <div class="minute-display" id="stu-minutes-display">1 MINUTE</div>
+        <button type="button" class="btn-arcade btn-green btn-sm" onclick="playSound('click'); adjustSetupMinutes(1)">➕</button>
+      </div>
+    </div>
+
+    <div class="modal-footer-actions">
+      <button class="btn-arcade btn-gray" onclick="playSound('click'); closeModal('student-setup-modal')">CANCEL</button>
+      <button class="btn-arcade btn-blue" onclick="playSound('click'); openQrCodeModal()">📱 QR CODE / PLAY ON IPAD</button>
+      <button class="btn-arcade btn-green" onclick="playSound('click'); startStudentGame()">🚀 START GAME</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 4B. QR CODE / PLAY ON IPAD POPUP ==================== -->
+<div class="modal-backdrop" id="qr-modal" style="z-index: 110;">
+  <div class="modal-card" style="max-width: 540px; text-align: center;">
+    <h2 class="modal-title">📱 PLAY ON IPAD</h2>
+
+    <div id="qr-hosted-content" style="display:none; flex-direction:column; align-items:center; gap:12px;">
+      <p style="font-size:1.15rem; font-weight:700; color:#1982c4;">
+        SCAN THE QR CODE WITH YOUR IPAD CAMERA TO PLAY!
+      </p>
+
+      <div class="qr-box-wrapper">
+        <div id="qr-canvas-container"></div>
+        <div class="qr-url-box" id="qr-url-display"></div>
+      </div>
+
+      <p style="font-size:0.92rem; color:#475569; line-height:1.4;">
+        Each student iPad opens its own independent game session using the same lesson set.
+      </p>
+
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; width:100%;">
+        <button class="btn-arcade btn-yellow" id="btn-copy-game-link" onclick="playSound('click'); copyHostedGameLink()">📋 COPY GAME LINK</button>
+        <button class="btn-arcade btn-gray" onclick="playSound('click'); closeQrCodeModal()">CLOSE</button>
+      </div>
+    </div>
+
+    <div id="qr-local-warning-content" style="display:none; flex-direction:column; align-items:center; gap:12px;">
+      <div class="qr-local-warning">
+        <strong style="font-size:1.15rem; display:block; margin-bottom:8px;">⚠️ Hosted Web Link Required</strong>
+        This game is currently opened from a local folder (<code>file://</code>).<br><br>
+        Please upload the <strong>SENTENCE GRABBER</strong> folder to a web hosting service first so students' iPads can access it online and generate a working QR code.
+      </div>
+      <button class="btn-arcade btn-gray" onclick="playSound('click'); closeQrCodeModal()">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 5. TOY REWARD MODAL (Teaching Mode Only) ==================== -->
+<div class="modal-backdrop" id="reward-modal">
+  <div class="modal-card" style="text-align:center;">
+    <h2 class="modal-title">🎁 PICK ONE TOY PRIZE!</h2>
+    <p style="font-size:1.1rem; font-weight:400;">Tap one surprise toy to reveal your secret points!</p>
+    <div class="toys-grid" id="toys-grid"></div>
+    <div id="reward-continue-area" style="display:none; margin-top:6px;">
+      <button class="btn-arcade btn-green" id="btn-reward-continue" onclick="playSound('click'); finishRewardSelection()">CONTINUE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 6. FULLSCREEN LET'S LEARN WINDOW (RESPONSIVE) ==================== -->
+<div id="teaching-board-modal">
+  <div class="tb-header">
+    <div class="tb-toolbar">
+      <strong style="font-size:clamp(0.95rem, 1.2vw, 1.15rem); color:#1982c4;">🧑‍🏫 LET'S LEARN – CLASSROOM DISCUSSION</strong>
+      <div class="presented-box" id="tb-presented-box">
+        <span>PRESENTED:</span>
+        <span class="count-num" id="tb-presented-count">0 / 7</span>
+      </div>
+      <div class="color-swatches" id="tb-pen-swatches">
+        <div class="swatch active" style="background:#111827;" data-color="#111827" onclick="selectPenColor(this)"></div>
+        <div class="swatch" style="background:#e63946;" data-color="#e63946" onclick="selectPenColor(this)"></div>
+        <div class="swatch" style="background:#1982c4;" data-color="#1982c4" onclick="selectPenColor(this)"></div>
+        <div class="swatch" style="background:#2b9348;" data-color="#2b9348" onclick="selectPenColor(this)"></div>
+        <div class="swatch" style="background:#f77f00;" data-color="#f77f00" onclick="selectPenColor(this)"></div>
+        <div class="swatch" style="background:#7209b7;" data-color="#7209b7" onclick="selectPenColor(this)"></div>
+      </div>
+      <div class="pen-slider-row">
+        <span>Pen:</span>
+        <input type="range" min="1" max="22" value="3" id="tb-pen-size" oninput="updatePenSize(this.value)">
+        <span id="tb-pen-size-val">3px</span>
+      </div>
+      <button class="btn-arcade btn-yellow btn-sm" onclick="undoStroke()">↩ UNDO</button>
+      <button class="btn-arcade btn-red btn-sm" onclick="clearCanvas()">🗑️ CLEAR ALL</button>
+    </div>
+
+    <div class="tb-toolbar">
+      <button class="btn-arcade btn-blue btn-sm" onclick="playSound('click'); closeTeachingBoard()">⬅️ BACK TO GAME</button>
+      <button class="btn-arcade btn-green btn-sm" onclick="playSound('click'); advanceFromTeachingBoard()">NEXT ROUND ➡️</button>
+    </div>
+  </div>
+
+  <div class="tb-workspace" id="tb-workspace">
+    <!-- Simplified display: ONLY Picture Clue (or Clue Sentence) and Complete Target Sentence -->
+    <div class="tb-content-display">
+      <div class="tb-clue-area" id="tb-clue-area"></div>
+      <div class="tb-target-sentence" id="tb-target-sentence"></div>
+    </div>
+    <canvas id="tb-canvas"></canvas>
+  </div>
+</div>
+
+<!-- ==================== 7. REWARD SETTINGS MODAL ==================== -->
+<div class="modal-backdrop" id="settings-modal">
+  <div class="modal-card" style="max-width:480px;">
+    <h2 class="modal-title">⚙️ TEACHING REWARD SETTINGS</h2>
+    <div class="form-group">
+      <div class="form-label">Secret Toy Point Range (Default: 1 to 5):</div>
+      <div class="two-col-inputs">
+        <div>
+          <label style="font-size:0.9rem; font-weight:700;">Minimum Points:</label>
+          <input type="number" class="input-field" id="cfg-min-points" min="1" max="50" value="1" style="width:100%;">
+        </div>
+        <div>
+          <label style="font-size:0.9rem; font-weight:700;">Maximum Points:</label>
+          <input type="number" class="input-field" id="cfg-max-points" min="1" max="100" value="5" style="width:100%;">
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn-arcade btn-gray" onclick="playSound('click'); closeModal('settings-modal')">CANCEL</button>
+      <button class="btn-arcade btn-green" onclick="playSound('click'); savePointSettings()">SAVE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 8. HOW TO PLAY MODAL ==================== -->
+<div class="modal-backdrop" id="howto-modal">
+  <div class="modal-card">
+    <h2 class="modal-title">📖 HOW TO PLAY SENTENCE GRABBER!</h2>
+    <div style="display:flex; flex-direction:column; gap:10px; font-size:1.02rem; line-height:1.45; font-weight:400;">
+      <p><strong>1. Look at the Clue:</strong> Check the picture clue or clue sentence.</p>
+      <p><strong>2. Grab the Words in Order:</strong> Tap the floating word capsules inside the claw machine one by one. The mechanical claw will grab each word and place it into the sentence tray!</p>
+      <p><strong>3. Undo or Check:</strong> Made a mistake? Tap <strong>UNDO</strong> to return the last grabbed word back into the machine. Tap <strong>CHECK ANSWER</strong> when finished.</p>
+      <p><strong>4. Teaching Mode:</strong> Win a surprise toy prize, then tap <strong>LET'S LEARN</strong> to discuss the sentence with the interactive whiteboard pen tool!</p>
+      <p><strong>5. Student Game Mode:</strong> Race against the clock in Single Player or simultaneous split-screen Two Player mode! Every correct sentence earns <strong>2 points</strong>.</p>
+    </div>
+    <div style="text-align:center; margin-top:6px;">
+      <button class="btn-arcade btn-green" onclick="playSound('click'); closeModal('howto-modal')">GOT IT!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 9. END OF GAME / GAME OVER MODAL ==================== -->
+<div class="modal-backdrop" id="gameover-modal">
+  <div class="modal-card" style="text-align:center; max-width:650px;">
+    <h2 class="modal-title" id="gameover-title">GAME OVER!</h2>
+    <div id="gameover-summary" style="font-size:1.2rem; font-weight:400; line-height:1.5; background:#fff8e7; padding:16px; border-radius:20px; border:4px solid #ffca3a;"></div>
+    <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:6px;">
+      <button class="btn-arcade btn-green" id="btn-play-again" onclick="playSound('click'); replayCurrentMode()">🔄 PLAY AGAIN</button>
+      <button class="btn-arcade btn-orange" id="btn-return-game-screen" style="display:none;" onclick="playSound('click'); returnToStudentGameScreen()">🕹️ RETURN TO GAME SCREEN</button>
+      <button class="btn-arcade btn-blue" onclick="playSound('click'); returnToMainMenu()">🏠 RETURN TO MENU</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 10. IN-GAME ARCADE DIALOG MODAL (CONFIRM / ALERT) ==================== -->
+<div class="modal-backdrop" id="arcade-dialog-modal" style="z-index: 150;">
+  <div class="modal-card" style="text-align:center; max-width:480px;">
+    <h2 class="modal-title" id="arcade-dialog-title">⚠️ LEAVE GAME?</h2>
+    <div id="arcade-dialog-message" style="font-size:1.15rem; font-weight:700; color:#1e293b; line-height:1.5; background:#fff8e7; padding:18px 20px; border-radius:20px; border:4px solid #ffca3a;"></div>
+    <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:6px;">
+      <button class="btn-arcade btn-gray" id="arcade-dialog-cancel" onclick="playSound('click'); resolveArcadeDialog(false)">CANCEL</button>
+      <button class="btn-arcade btn-orange" id="arcade-dialog-ok" onclick="playSound('click'); resolveArcadeDialog(true)">YES, LEAVE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================
+   TEACHER'S SENTENCE DATABASE
+   =====================================================
+
+   EDIT YOUR LESSONS HERE.
+
+   Add, remove, or modify sentence sets in this section.
+   You do not need to modify the gameplay code.
+
+   You can add UNLIMITED sentence sets.
+
+   - For SENTENCE A AND B TYPE:
+     Use type: "pair", image: "AB1.png" ... "AB10.png",
+     sentenceA: "...", sentenceB: "..."
+
+   - For SINGLE SENTENCE TYPE:
+     Use type: "single", image: "1.png" ... "10.png",
+     sentence: "..."
+     Set active: false to reserve an entry for future use.
+
+   ===================================================== */
+
+const SENTENCE_DATABASE = [
+  // ===================================================
+  // A. SENTENCE A AND B TYPE – 10 SETS (AB1.png - AB10.png)
+  // ===================================================
+  {
+    id: 1,
+    type: "pair",
+    active: true,
+    image: "AB1.png",
+    sentenceA: "Do you have breakfast at seven thirty?",
+    sentenceB: "Yes, I do."
+  },
+  {
+    id: 2,
+    type: "pair",
+    active: true,
+    image: "AB2.png",
+    sentenceA: "Do you have lunch at twelve?",
+    sentenceB: "No, I don't. I have lunch at eleven fifty-five."
+  },
+  {
+    id: 3,
+    type: "pair",
+    active: true,
+    image: "AB3.png",
+    sentenceA: "Do they go home at four o'clock?",
+    sentenceB: "Yes, they do."
+  },
+  {
+    id: 4,
+    type: "pair",
+    active: true,
+    image: "AB4.png",
+    sentenceA: "Do they have dinner at 8:00 P.M?",
+    sentenceB: "No, they don't. They have dinner at nine o'clock."
+  },
+  {
+    id: 5,
+    type: "pair",
+    active: true,
+    image: "AB5.png",
+    sentenceA: "Does Gina go to school at six twenty?",
+    sentenceB: "Yes, she does."
+  },
+  {
+    id: 6,
+    type: "pair",
+    active: true,
+    image: "AB6.png",
+    sentenceA: "Does your brother do his homework at 9:00 P.M?",
+    sentenceB: "No, he doesn't. He does his homework at 8:20 P.M."
+  },
+  {
+    id: 7,
+    type: "pair",
+    active: true,
+    image: "AB7.png",
+    sentenceA: "Does Tim get up at 5:00 A.M?",
+    sentenceB: "No, he doesn't. He gets up at 6:00 A.M."
+  },
+  {
+    id: 8,
+    type: "pair",
+    active: true,
+    image: "AB8.png",
+    sentenceA: "Does she go to bed at ten o'clock?",
+    sentenceB: "Yes, she does."
+  },
+  {
+    id: 9,
+    type: "pair",
+    active: true,
+    image: "AB9.png",
+    sentenceA: "Do Amy and Kent go home at 4:30 P.M?",
+    sentenceB: "Yes, they do."
+  },
+  {
+    id: 10,
+    type: "pair",
+    active: true,
+    image: "AB10.png",
+    sentenceA: "Do you go to school at 7:00 A.M?",
+    sentenceB: "No, we don't. We go to school at 7:30 A.M."
+  },
+
+  // ===================================================
+  // B. SINGLE SENTENCE TYPE – 8 SETS (7 Active + 1 Reserved)
+  // ===================================================
+  {
+    id: 11,
+    type: "single",
+    active: true,
+    image: "1.png",
+    sentence: "My mom gets up at five o'clock. She's an early bird."
+  },
+  {
+    id: 12,
+    type: "single",
+    active: true,
+    image: "2.png",
+    sentence: "I go to bed at twelve on weekends."
+  },
+  {
+    id: 13,
+    type: "single",
+    active: true,
+    image: "3.png",
+    sentence: "My brother goes to school at seven o'clock."
+  },
+  {
+    id: 14,
+    type: "single",
+    active: true,
+    image: "4.png",
+    sentence: "Joe has breakfast at school today."
+  },
+  {
+    id: 15,
+    type: "single",
+    active: true,
+    image: "5.png",
+    sentence: "Amy does her homework every 8:45 P.M."
+  },
+  {
+    id: 16,
+    type: "single",
+    active: true,
+    image: "6.png",
+    sentence: "We go home at 5:00 P.M every Friday."
+  },
+  {
+    id: 17,
+    type: "single",
+    active: true,
+    image: "7.png",
+    sentence: "My brother and I have breakfast at 7:15 A.M."
+  },
+  {
+    // RESERVED ENTRY: Change active to true and enter your sentence when ready
+    id: 18,
+    type: "single",
+    active: false,
+    image: "8.png",
+    sentence: ""
+  }
+];
+
+/* =====================================================
+   END OF TEACHER'S SENTENCE DATABASE
+   (Gameplay Engine Below - No Editing Required)
+   ===================================================== */
+
+// ==================== AUDIO ENGINE (Web Audio API) ====================
+let soundEnabled = true;
+let audioCtx = null;
+
+function ensureAudioContext() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      audioCtx = new AudioContextClass();
+    }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const menuBtn = document.getElementById('menu-sound-btn');
+  const gameBtn = document.getElementById('game-sound-btn');
+  if (menuBtn) menuBtn.textContent = soundEnabled ? '🔊 SOUND: ON' : '🔇 SOUND: OFF';
+  if (gameBtn) gameBtn.textContent = soundEnabled ? '🔊' : '🔇';
+  if (soundEnabled) playSound('click');
+}
+
+function playSound(type) {
+  if (!soundEnabled) return;
+  ensureAudioContext();
+  if (!audioCtx) return;
+
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  switch (type) {
+    case 'click':
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.start(now);
+      osc.stop(now + 0.09);
+      break;
+
+    case 'clawMove':
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.linearRampToValueAtTime(210, now + 0.25);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.start(now);
+      osc.stop(now + 0.26);
+      break;
+
+    case 'clawGrab':
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.14);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now);
+      osc.stop(now + 0.15);
+      break;
+
+    case 'placeWord':
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(660, now + 0.12);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.start(now);
+      osc.stop(now + 0.13);
+      break;
+
+    case 'correct':
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, now + idx * 0.09);
+        g.gain.setValueAtTime(0.18, now + idx * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(now + idx * 0.09);
+        o.stop(now + idx * 0.09 + 0.26);
+      });
+      break;
+
+    case 'wrong':
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(145, now + 0.32);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      osc.start(now);
+      osc.stop(now + 0.34);
+      break;
+
+    case 'reward':
+      [587.33, 739.99, 880, 1174.66].forEach((freq, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, now + idx * 0.08);
+        g.gain.setValueAtTime(0.2, now + idx * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.3);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(now + idx * 0.08);
+        o.stop(now + idx * 0.08 + 0.32);
+      });
+      break;
+
+    case 'complete':
+      [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((freq, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, now + idx * 0.11);
+        g.gain.setValueAtTime(0.2, now + idx * 0.11);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.3);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(now + idx * 0.11);
+        o.stop(now + idx * 0.11 + 0.32);
+      });
+      break;
+  }
+}
+
+// ==================== GLOBAL & PER-MACHINE STATE ====================
+function createMachineState(paneIndex) {
+  return {
+    paneIndex,
+    roundIndex: 0,
+    score: 0,
+    correctCount: 0,
+    attemptedRounds: 0,
+    currentEntry: null,
+    targetSentence: '',
+    clueSentence: '',
+    clueImage: null,
+    wordCapsules: [],
+    collectedWords: [],
+    isClawBusy: false,
+    roundSolved: false,
+    rewardClaimed: false,
+    animToken: 0
+  };
+}
+
+const appState = {
+  mode: 'teaching',
+  studentPlayers: 1,
+  sentenceType: 'single',
+  pairDirection: 'buildB',
+
+  setupMinutes: 1,
+  timerRemainingSec: 60,
+  timerInterval: null,
+  timeExpired: false,
+
+  minPoints: 1,
+  maxPoints: 5,
+
+  teachingQueue: [],
+  presentedCount: 0,
+
+  activeLessonPool: [],
+  sharedSequence: [],
+
+  machines: [createMachineState(0), createMachineState(1), createMachineState(2)],
+  floatAnimFrame: null
+};
+
+// ==================== INITIALIZATION & RESIZE LISTENERS ====================
+window.addEventListener('DOMContentLoaded', () => {
+  createSparkles();
+  initTeachingBoardCanvas();
+  fitAllClawMachines();
+});
+
+let resizeTimer = null;
+function handleViewportReflow() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    fitAllClawMachines();
+    if (document.getElementById('teaching-board-modal').classList.contains('open')) {
+      resizeTeachingBoardCanvas();
+    }
+    const activePanes = (appState.mode === 'student' && appState.studentPlayers === 2) ? [1, 2] : [0];
+    activePanes.forEach(p => arrangeWordCapsulesResponsively(p));
+  }, 60);
+}
+
+window.addEventListener('resize', handleViewportReflow);
+window.addEventListener('orientationchange', handleViewportReflow);
+
+function createSparkles() {
+  const layer = document.getElementById('sparkle-layer');
+  for (let i = 0; i < 24; i++) {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
+    layer.appendChild(s);
+  }
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+let arcadeDialogResolver = null;
+function showArcadeDialog({ title = '⚠️ NOTICE', message = '', okText = 'OK', okClass = 'btn-green', showCancel = false, cancelText = 'CANCEL' }) {
+  return new Promise((resolve) => {
+    arcadeDialogResolver = resolve;
+    document.getElementById('arcade-dialog-title').textContent = title;
+    document.getElementById('arcade-dialog-message').textContent = message;
+
+    const okBtn = document.getElementById('arcade-dialog-ok');
+    okBtn.textContent = okText;
+    okBtn.className = 'btn-arcade ' + okClass;
+
+    const cancelBtn = document.getElementById('arcade-dialog-cancel');
+    cancelBtn.textContent = cancelText;
+    cancelBtn.style.display = showCancel ? '' : 'none';
+
+    openModal('arcade-dialog-modal');
+  });
+}
+
+function resolveArcadeDialog(result) {
+  closeModal('arcade-dialog-modal');
+  if (arcadeDialogResolver) {
+    const fn = arcadeDialogResolver;
+    arcadeDialogResolver = null;
+    fn(result);
+  }
+}
+
+function openHowToPlay() {
+  openModal('howto-modal');
+}
+
+function openSettingsModal() {
+  document.getElementById('cfg-min-points').value = appState.minPoints;
+  document.getElementById('cfg-max-points').value = appState.maxPoints;
+  openModal('settings-modal');
+}
+
+function savePointSettings() {
+  let minP = parseInt(document.getElementById('cfg-min-points').value, 10) || 1;
+  let maxP = parseInt(document.getElementById('cfg-max-points').value, 10) || 5;
+  if (minP < 1) minP = 1;
+  if (maxP < minP) maxP = minP;
+  appState.minPoints = minP;
+  appState.maxPoints = maxP;
+  closeModal('settings-modal');
+}
+
+// ==================== PROPORTIONAL CLAW MACHINE SIZING ENGINE ====================
+function fitAllClawMachines() {
+  const activePanes = (appState.mode === 'student' && appState.studentPlayers === 2) ? [1, 2] : [0];
+  activePanes.forEach(paneIdx => {
+    const wrapper = document.getElementById(`machine-wrapper-${paneIdx}`);
+    const fittedBox = document.getElementById(`machine-fitted-${paneIdx}`);
+    const img = document.getElementById(`clawmachine-img-${paneIdx}`);
+    if (!wrapper || !fittedBox || !img) return;
+
+    const availW = wrapper.clientWidth;
+    const availH = wrapper.clientHeight;
+    if (availW <= 0 || availH <= 0) return;
+
+    const natW = img.naturalWidth || 760;
+    const natH = img.naturalHeight || 920;
+    const aspect = natW / natH;
+
+    // Fit machine image proportionally to 100% of available height or width
+    let targetH = availH;
+    let targetW = targetH * aspect;
+
+    if (targetW > availW) {
+      targetW = availW;
+      targetH = targetW / aspect;
+    }
+
+    fittedBox.style.width = Math.floor(targetW) + 'px';
+    fittedBox.style.height = Math.floor(targetH) + 'px';
+  });
+}
+
+// ==================== QR CODE / PLAY ON IPAD ====================
+function getHostedGameUrl() {
+  const protocol = window.location.protocol;
+  const href = window.location.href;
+  if (protocol === 'http:' || protocol === 'https:') {
+    return href.split('#')[0];
+  }
+  return null;
+}
+
+function openQrCodeModal() {
+  const hostedUrl = getHostedGameUrl();
+  const hostedContent = document.getElementById('qr-hosted-content');
+  const warningContent = document.getElementById('qr-local-warning-content');
+  const qrContainer = document.getElementById('qr-canvas-container');
+  const urlDisplay = document.getElementById('qr-url-display');
+  const copyBtn = document.getElementById('btn-copy-game-link');
+
+  qrContainer.innerHTML = '';
+  if (copyBtn) copyBtn.textContent = '📋 COPY GAME LINK';
+
+  if (hostedUrl) {
+    hostedContent.style.display = 'flex';
+    warningContent.style.display = 'none';
+    urlDisplay.textContent = hostedUrl;
+
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(qrContainer, {
+        text: hostedUrl,
+        width: 210,
+        height: 210,
+        colorDark: '#1d1e2c',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } else {
+      const img = document.createElement('img');
+      img.alt = 'QR Code to play on iPad';
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(hostedUrl)}`;
+      qrContainer.appendChild(img);
+    }
+  } else {
+    hostedContent.style.display = 'none';
+    warningContent.style.display = 'flex';
+  }
+
+  openModal('qr-modal');
+}
+
+function closeQrCodeModal() {
+  closeModal('qr-modal');
+}
+
+function copyHostedGameLink() {
+  const hostedUrl = getHostedGameUrl();
+  if (!hostedUrl) return;
+  const copyBtn = document.getElementById('btn-copy-game-link');
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(hostedUrl).then(() => {
+      if (copyBtn) {
+        copyBtn.textContent = '✅ LINK COPIED!';
+        setTimeout(() => {
+          copyBtn.textContent = '📋 COPY GAME LINK';
+        }, 2000);
+      }
+    }).catch(() => fallbackCopyText(hostedUrl, copyBtn));
+  } else {
+    fallbackCopyText(hostedUrl, copyBtn);
+  }
+}
+
+function fallbackCopyText(text, btnEl) {
+  const temp = document.createElement('textarea');
+  temp.value = text;
+  document.body.appendChild(temp);
+  temp.select();
+  try {
+    document.execCommand('copy');
+    if (btnEl) {
+      btnEl.textContent = '✅ LINK COPIED!';
+      setTimeout(() => {
+        btnEl.textContent = '📋 COPY GAME LINK';
+      }, 2000);
+    }
+  } catch (err) {}
+  document.body.removeChild(temp);
+}
+
+// ==================== ACTIVE SENTENCE FILTERING & RANDOMIZATION ====================
+function getActiveEntriesByType(sType) {
+  return SENTENCE_DATABASE.filter(item => {
+    if (item.type !== sType) return false;
+    if (item.active === false) return false;
+    if (sType === 'single') {
+      return typeof item.sentence === 'string' && item.sentence.trim().length > 0;
+    } else {
+      return (
+        typeof item.sentenceA === 'string' && item.sentenceA.trim().length > 0 &&
+        typeof item.sentenceB === 'string' && item.sentenceB.trim().length > 0
+      );
+    }
+  });
+}
+
+function ensureSharedSequenceLength(minIndexNeeded) {
+  const pool = appState.activeLessonPool;
+  if (pool.length === 0) return;
+
+  while (appState.sharedSequence.length <= minIndexNeeded) {
+    const batch = shuffleArray(pool.map(item => JSON.parse(JSON.stringify(item))));
+    if (
+      appState.sharedSequence.length > 0 &&
+      batch.length >= 2 &&
+      batch[0].id === appState.sharedSequence[appState.sharedSequence.length - 1].id
+    ) {
+      batch.push(batch.shift());
+    }
+    appState.sharedSequence.push(...batch);
+  }
+}
+
+// ==================== SETUP MODALS ====================
+function openTeachingSetup() {
+  openModal('teaching-setup-modal');
+}
+
+function toggleTeachPairOptions() {
+  const val = document.querySelector('input[name="teach-type"]:checked').value;
+  document.getElementById('teach-pair-options').style.display = (val === 'pair') ? 'flex' : 'none';
+}
+
+function openStudentSetup(preserveSettings = false) {
+  if (!preserveSettings) {
+    appState.setupMinutes = 1;
+    const singleModeRadio = document.querySelector('input[name="stu-mode"][value="single"]');
+    if (singleModeRadio) singleModeRadio.checked = true;
+    const singleTypeRadio = document.querySelector('input[name="stu-type"][value="single"]');
+    if (singleTypeRadio) singleTypeRadio.checked = true;
+    const buildBRadio = document.querySelector('input[name="stu-pair-dir"][value="buildB"]');
+    if (buildBRadio) buildBRadio.checked = true;
+    toggleStuPairDir();
+  } else {
+    const modeRadio = document.querySelector(`input[name="stu-mode"][value="${appState.studentPlayers === 2 ? 'two' : 'single'}"]`);
+    if (modeRadio) modeRadio.checked = true;
+    const typeRadio = document.querySelector(`input[name="stu-type"][value="${appState.sentenceType}"]`);
+    if (typeRadio) typeRadio.checked = true;
+    const dirRadio = document.querySelector(`input[name="stu-pair-dir"][value="${appState.pairDirection}"]`);
+    if (dirRadio) dirRadio.checked = true;
+    toggleStuPairDir();
+  }
+  updateSetupMinutesDisplay();
+  openModal('student-setup-modal');
+}
+
+function toggleStuPairDir() {
+  const val = document.querySelector('input[name="stu-type"]:checked').value;
+  document.getElementById('stu-pair-dir-box').style.display = (val === 'pair') ? 'grid' : 'none';
+}
+
+function adjustSetupMinutes(delta) {
+  appState.setupMinutes = Math.max(1, Math.min(30, appState.setupMinutes + delta));
+  updateSetupMinutesDisplay();
+}
+
+function updateSetupMinutesDisplay() {
+  const m = appState.setupMinutes;
+  document.getElementById('stu-minutes-display').textContent = m === 1 ? '1 MINUTE' : `${m} MINUTES`;
+}
+
+// ==================== START TEACHING MODE ====================
+function startTeachingMode() {
+  const sType = document.querySelector('input[name="teach-type"]:checked').value;
+  const pDir = document.querySelector('input[name="teach-pair-dir"]:checked').value;
+
+  const activePool = getActiveEntriesByType(sType);
+  if (activePool.length === 0) {
+    showArcadeDialog({
+      title: '⚠️ NO SENTENCES FOUND',
+      message: `No active "${sType}" entries found in SENTENCE_DATABASE.`,
+      okText: 'GOT IT',
+      okClass: 'btn-blue',
+      showCancel: false
+    });
+    return;
+  }
+
+  stopStudentTimer();
+  appState.mode = 'teaching';
+  appState.studentPlayers = 1;
+  appState.sentenceType = sType;
+  appState.pairDirection = pDir;
+  appState.timeExpired = false;
+
+  appState.teachingQueue = shuffleArray(activePool.map(item => JSON.parse(JSON.stringify(item))));
+  appState.presentedCount = 0;
+
+  appState.machines[0] = createMachineState(0);
+
+  closeModal('teaching-setup-modal');
+  switchScreen('game-screen');
+  document.body.classList.add('enforce-landscape');
+  configureGameplayLayout();
+  fitAllClawMachines();
+  loadMachineRound(0, 0);
+  startCapsuleFloatingLoop();
+}
+
+// ==================== START STUDENT GAME MODE ====================
+function startStudentGame() {
+  const modeVal = document.querySelector('input[name="stu-mode"]:checked').value;
+  const sType = document.querySelector('input[name="stu-type"]:checked').value;
+  const pDir = document.querySelector('input[name="stu-pair-dir"]:checked').value;
+
+  const activePool = getActiveEntriesByType(sType);
+  if (activePool.length === 0) {
+    showArcadeDialog({
+      title: '⚠️ NO SENTENCES FOUND',
+      message: `No active "${sType}" entries found in SENTENCE_DATABASE.`,
+      okText: 'GOT IT',
+      okClass: 'btn-blue',
+      showCancel: false
+    });
+    return;
+  }
+
+  stopStudentTimer();
+  appState.mode = 'student';
+  appState.studentPlayers = modeVal === 'two' ? 2 : 1;
+  appState.sentenceType = sType;
+  appState.pairDirection = pDir;
+  appState.timeExpired = false;
+
+  appState.activeLessonPool = activePool;
+  appState.sharedSequence = [];
+  ensureSharedSequenceLength(25);
+
+  closeModal('student-setup-modal');
+  switchScreen('game-screen');
+  document.body.classList.add('enforce-landscape');
+  configureGameplayLayout();
+  fitAllClawMachines();
+
+  if (appState.studentPlayers === 1) {
+    appState.machines[0] = createMachineState(0);
+    loadMachineRound(0, 0);
+  } else {
+    appState.machines[1] = createMachineState(1);
+    appState.machines[2] = createMachineState(2);
+    loadMachineRound(1, 0);
+    loadMachineRound(2, 0);
+  }
+
+  startCapsuleFloatingLoop();
+  startSharedCountdownTimer(appState.setupMinutes * 60);
+}
+
+function switchScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+function configureGameplayLayout() {
+  const modeLabel = document.getElementById('hud-mode-label');
+  const roundLabel = document.getElementById('hud-round-label');
+  const presentedBox = document.getElementById('hud-presented-box');
+  const singleScoreEl = document.getElementById('hud-single-score');
+  const timerEl = document.getElementById('hud-timer');
+  const letsLearnBtn = document.getElementById('btn-lets-learn');
+  const resetHudBtn = document.getElementById('btn-hud-reset');
+  const returnSetupHudBtn = document.getElementById('btn-hud-return-setup');
+
+  const singleArena = document.getElementById('single-arena-wrapper');
+  const twoPlayerArena = document.getElementById('two-player-split');
+
+  presentedBox.style.display = 'none';
+  singleScoreEl.style.display = 'none';
+  timerEl.style.display = 'none';
+  letsLearnBtn.style.display = 'none';
+  resetHudBtn.style.display = 'none';
+  if (returnSetupHudBtn) returnSetupHudBtn.style.display = 'none';
+  singleArena.style.display = 'none';
+  twoPlayerArena.classList.remove('active');
+
+  if (appState.mode === 'teaching') {
+    modeLabel.textContent = '🎓 TEACHING MODE';
+    roundLabel.style.display = 'inline-block';
+    presentedBox.style.display = 'inline-flex';
+    updatePresentedCounterUI();
+
+    letsLearnBtn.style.display = 'inline-flex';
+    letsLearnBtn.disabled = true;
+    letsLearnBtn.classList.remove('btn-glow-active');
+
+    resetHudBtn.style.display = 'inline-flex';
+    singleArena.style.display = 'flex';
+  } else if (appState.studentPlayers === 1) {
+    modeLabel.textContent = '👤 STUDENT SINGLE PLAYER';
+    roundLabel.style.display = 'inline-block';
+    singleScoreEl.style.display = 'inline-block';
+    singleScoreEl.textContent = 'SCORE: 0';
+    timerEl.style.display = 'inline-block';
+    if (returnSetupHudBtn) returnSetupHudBtn.style.display = 'inline-flex';
+    singleArena.style.display = 'flex';
+  } else {
+    modeLabel.textContent = '👥 TWO PLAYER CHALLENGE';
+    roundLabel.style.display = 'none';
+    timerEl.style.display = 'inline-block';
+    if (returnSetupHudBtn) returnSetupHudBtn.style.display = 'inline-flex';
+    twoPlayerArena.classList.add('active');
+  }
+}
+
+function updatePresentedCounterUI() {
+  const total = appState.teachingQueue.length;
+  const text = `${appState.presentedCount} / ${total}`;
+  document.getElementById('hud-presented-count').textContent = text;
+  const tbCountEl = document.getElementById('tb-presented-count');
+  if (tbCountEl) tbCountEl.textContent = text;
+}
+
+// ==================== TIMER MANAGEMENT (Student Modes Only) ====================
+function startSharedCountdownTimer(totalSeconds) {
+  stopStudentTimer();
+  appState.timerRemainingSec = totalSeconds;
+  appState.timeExpired = false;
+  updateTimerBadgeUI();
+
+  appState.timerInterval = setInterval(() => {
+    appState.timerRemainingSec--;
+    updateTimerBadgeUI();
+    if (appState.timerRemainingSec <= 0) {
+      stopStudentTimer();
+      handleStudentTimeExpired();
+    }
+  }, 1000);
+}
+
+function stopStudentTimer() {
+  if (appState.timerInterval) {
+    clearInterval(appState.timerInterval);
+    appState.timerInterval = null;
+  }
+}
+
+function updateTimerBadgeUI() {
+  const sec = Math.max(0, appState.timerRemainingSec);
+  const mins = Math.floor(sec / 60);
+  const remSec = sec % 60;
+  const formatted = `${String(mins).padStart(2, '0')}:${String(remSec).padStart(2, '0')}`;
+  document.getElementById('hud-timer').textContent = `⏱️ ${formatted}`;
+}
+
+function handleStudentTimeExpired() {
+  appState.timeExpired = true;
+  closeFeedbackBanner();
+
+  [0, 1, 2].forEach(idx => {
+    const m = appState.machines[idx];
+    m.animToken++;
+    m.isClawBusy = false;
+    resetClawVisuals(idx);
+    const chamber = document.getElementById(`glass-chamber-${idx}`);
+    if (chamber) {
+      chamber.querySelectorAll('.word-capsule').forEach(el => el.classList.add('disabled'));
+    }
+    const undoBtn = document.getElementById(`btn-undo-${idx}`);
+    const clearBtn = document.getElementById(`btn-clear-${idx}`);
+    const checkBtn = document.getElementById(`btn-check-${idx}`);
+    if (undoBtn) undoBtn.disabled = true;
+    if (clearBtn) clearBtn.disabled = true;
+    if (checkBtn) checkBtn.disabled = true;
+  });
+
+  playSound('complete');
+  showStudentGameOverModal();
+}
+
+// ==================== ROUND LOADING & RESPONSIVE CAPSULE GRID SYSTEM ====================
+function loadMachineRound(paneIdx, roundIdx) {
+  const m = appState.machines[paneIdx];
+  m.animToken++;
+  m.roundIndex = roundIdx;
+  m.collectedWords = [];
+  m.isClawBusy = false;
+  m.roundSolved = false;
+  m.rewardClaimed = false;
+
+  let entry;
+  if (appState.mode === 'teaching') {
+    entry = appState.teachingQueue[roundIdx];
+    document.getElementById('hud-round-label').textContent = `ROUND ${roundIdx + 1} / ${appState.teachingQueue.length}`;
+    const letsLearnBtn = document.getElementById('btn-lets-learn');
+    letsLearnBtn.disabled = true;
+    letsLearnBtn.classList.remove('btn-glow-active');
+  } else {
+    ensureSharedSequenceLength(roundIdx + 2);
+    entry = appState.sharedSequence[roundIdx];
+    if (paneIdx === 0) {
+      document.getElementById('hud-round-label').textContent = `ROUND ${roundIdx + 1}`;
+      document.getElementById('hud-single-score').textContent = `SCORE: ${m.score}`;
+    } else {
+      document.getElementById(`p${paneIdx}-round-badge`).textContent = `ROUND ${roundIdx + 1}`;
+      document.getElementById(`p${paneIdx}-score-badge`).textContent = `PLAYER ${paneIdx}: ${m.score} POINTS`;
+    }
+  }
+
+  m.currentEntry = entry;
+
+  if (entry.type === 'single') {
+    m.targetSentence = entry.sentence.trim();
+    m.clueSentence = '';
+    m.clueImage = entry.image;
+  } else {
+    if (appState.pairDirection === 'buildB') {
+      m.clueSentence = entry.sentenceA.trim();
+      m.targetSentence = entry.sentenceB.trim();
+    } else {
+      m.clueSentence = entry.sentenceB.trim();
+      m.targetSentence = entry.sentenceA.trim();
+    }
+    m.clueImage = entry.image || null;
+  }
+
+  renderClueForPane(paneIdx, m);
+
+  const rawTokens = m.targetSentence.split(/\s+/).filter(Boolean);
+  let shuffledTokens = shuffleArray(rawTokens.map((w, idx) => ({ origIdx: idx, text: w })));
+  if (rawTokens.length >= 2 && shuffledTokens.map(t => t.text).join(' ') === rawTokens.join(' ')) {
+    shuffledTokens.push(shuffledTokens.shift());
+  }
+
+  m.wordCapsules = shuffledTokens.map((tok, i) => ({
+    id: `cap_p${paneIdx}_r${roundIdx}_${i}`,
+    text: tok.text,
+    colorClass: `cap-c${i % 6}`,
+    baseX: 10,
+    baseY: 40,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  fitAllClawMachines();
+  resetClawVisuals(paneIdx);
+  renderWordCapsules(paneIdx);
+  renderSentenceTray(paneIdx);
+
+  if (!appState.timeExpired) {
+    const undoBtn = document.getElementById(`btn-undo-${paneIdx}`);
+    const clearBtn = document.getElementById(`btn-clear-${paneIdx}`);
+    const checkBtn = document.getElementById(`btn-check-${paneIdx}`);
+    if (undoBtn) undoBtn.disabled = false;
+    if (clearBtn) clearBtn.disabled = false;
+    if (checkBtn) checkBtn.disabled = false;
+  }
+}
+
+function renderClueForPane(paneIdx, m) {
+  if (paneIdx === 0) {
+    const titleEl = document.getElementById('clue-panel-title');
+    const imgBox = document.getElementById('clue-image-container');
+    const sentBox = document.getElementById('clue-sentence-container');
+
+    if (m.currentEntry.type === 'single') {
+      titleEl.textContent = 'PICTURE CLUE';
+      imgBox.style.display = 'flex';
+      sentBox.style.display = 'none';
+      applyImageWithFallback(
+        document.getElementById('clue-img'),
+        document.getElementById('missing-clue-box'),
+        document.getElementById('missing-clue-filename'),
+        m.clueImage
+      );
+    } else {
+      titleEl.textContent = appState.pairDirection === 'buildB' ? 'CLUE (SENTENCE A)' : 'CLUE (SENTENCE B)';
+      imgBox.style.display = 'none';
+      sentBox.style.display = 'flex';
+      sentBox.textContent = m.clueSentence;
+    }
+  } else {
+    const box = document.getElementById(`p${paneIdx}-clue-box`);
+    box.innerHTML = '';
+    if (m.currentEntry.type === 'single') {
+      const img = document.createElement('img');
+      img.src = m.clueImage || '';
+      img.alt = 'Picture Clue';
+      img.onerror = () => {
+        box.innerHTML = `<div class="missing-clue-placeholder"><div class="missing-clue-icon">?</div><span>Missing: ${escapeHtml(m.clueImage || 'image')}</span></div>`;
+      };
+      box.appendChild(img);
+    } else {
+      const div = document.createElement('div');
+      div.className = 'p-clue-sentence';
+      div.textContent = m.clueSentence;
+      box.appendChild(div);
+    }
+  }
+}
+
+function applyImageWithFallback(imgEl, missingEl, filenameLabelEl, imageSrc) {
+  if (!imageSrc) {
+    imgEl.style.display = 'none';
+    missingEl.style.display = 'flex';
+    filenameLabelEl.textContent = 'No picture assigned';
+    return;
+  }
+  imgEl.style.display = 'block';
+  missingEl.style.display = 'none';
+  imgEl.onerror = () => {
+    imgEl.style.display = 'none';
+    missingEl.style.display = 'flex';
+    filenameLabelEl.textContent = `Missing: ${imageSrc}`;
+  };
+  imgEl.onload = () => {
+    imgEl.style.display = 'block';
+    missingEl.style.display = 'none';
+  };
+  imgEl.src = imageSrc;
+}
+
+function renderWordCapsules(paneIdx) {
+  const m = appState.machines[paneIdx];
+  const chamber = document.getElementById(`glass-chamber-${paneIdx}`);
+  if (!chamber) return;
+  chamber.querySelectorAll('.word-capsule').forEach(el => el.remove());
+
+  m.wordCapsules.forEach(wordObj => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `word-capsule ${wordObj.colorClass}`;
+    btn.id = wordObj.id;
+    btn.textContent = wordObj.text;
+
+    if (m.collectedWords.some(cw => cw.id === wordObj.id)) {
+      btn.classList.add('collected-hidden');
+    }
+
+    btn.addEventListener('click', () => handleWordCapsuleClick(paneIdx, wordObj.id));
+    chamber.appendChild(btn);
+  });
+
+  arrangeWordCapsulesResponsively(paneIdx);
+}
+
+/**
+ * RESPONSIVE NON-OVERLAPPING WORD CAPSULE ARRANGEMENT ENGINE
+ * 1. Measures exact glass chamber dimensions.
+ * 2. Evaluates candidate row layouts (1, 2, 3, or 4 rows) and adjusts font/padding proportionally
+ *    while preserving a minimum readable/tappable elementary-student size.
+ * 3. Guarantees zero overlap and strict containment inside the visible glass chamber.
+ */
+function arrangeWordCapsulesResponsively(paneIdx) {
+  const m = appState.machines[paneIdx];
+  const chamber = document.getElementById(`glass-chamber-${paneIdx}`);
+  if (!chamber) return;
+
+  const cw = chamber.clientWidth;
+  const ch = chamber.clientHeight;
+  if (cw <= 20 || ch <= 20) return;
+
+  const rig = document.getElementById(`claw-rig-${paneIdx}`);
+  const clawHeadHeight = rig ? Math.max(46, rig.offsetHeight * 0.85) : Math.max(48, ch * 0.24);
+  const topSafeZone = Math.min(ch * 0.32, clawHeadHeight + 6);
+  const bottomMargin = 8;
+  const sideMargin = 8;
+
+  const availW = Math.max(40, cw - sideMargin * 2);
+  const availH = Math.max(40, ch - topSafeZone - bottomMargin);
+
+  const items = m.wordCapsules.map(w => ({
+    wordObj: w,
+    el: document.getElementById(w.id)
+  })).filter(it => it.el);
+
+  if (items.length === 0) return;
+
+  const isTwoPlayer = (paneIdx === 1 || paneIdx === 2);
+  const maxFont = isTwoPlayer
+    ? Math.max(13, Math.min(20, cw * 0.046))
+    : Math.max(15, Math.min(26, cw * 0.044));
+  const minFont = isTwoPlayer ? 12 : 14;
+
+  const gapX = Math.max(6, Math.min(14, cw * 0.022));
+  const gapY = Math.max(6, Math.min(12, ch * 0.025));
+
+  let chosenLayout = null;
+
+  // Try font sizes from largest readable down to minimum readable
+  for (let fontSize = Math.floor(maxFont); fontSize >= minFont; fontSize--) {
+    const padV = Math.max(4, Math.round(fontSize * 0.34));
+    const padH = Math.max(9, Math.round(fontSize * 0.72));
+
+    items.forEach(it => {
+      it.el.style.fontSize = fontSize + 'px';
+      it.el.style.padding = `${padV}px ${padH}px`;
+    });
+
+    // Measure actual widths & heights at this font size
+    const measured = items.map(it => ({
+      ...it,
+      w: it.el.offsetWidth,
+      h: it.el.offsetHeight
+    }));
+
+    const capH = measured[0].h;
+
+    // Pack greedily into rows that fit inside availW
+    const rows = [];
+    let currentRow = [];
+    let currentRowW = 0;
+
+    for (let i = 0; i < measured.length; i++) {
+      const box = measured[i];
+      const neededW = currentRow.length === 0 ? box.w : currentRowW + gapX + box.w;
+      if (neededW <= availW || currentRow.length === 0) {
+        currentRow.push(box);
+        currentRowW = neededW;
+      } else {
+        rows.push(currentRow);
+        currentRow = [box];
+        currentRowW = box.w;
+      }
+    }
+    if (currentRow.length > 0) rows.push(currentRow);
+
+    const totalH = rows.length * capH + (rows.length - 1) * gapY;
+    const maxRowW = Math.max(...rows.map(r => r.reduce((s, b) => s + b.w, 0) + (r.length - 1) * gapX));
+
+    if (totalH <= availH && maxRowW <= availW) {
+      chosenLayout = { rows, capH, fontSize, padV, padH };
+      break;
+    }
+  }
+
+  // Fallback if extremely narrow: use minFont and distribute across balanced rows
+  if (!chosenLayout) {
+    const padV = 4;
+    const padH = 8;
+    items.forEach(it => {
+      it.el.style.fontSize = minFont + 'px';
+      it.el.style.padding = `${padV}px ${padH}px`;
+    });
+    const measured = items.map(it => ({
+      ...it,
+      w: it.el.offsetWidth,
+      h: it.el.offsetHeight
+    }));
+    const rows = [];
+    let currentRow = [];
+    let currentRowW = 0;
+    measured.forEach(box => {
+      const neededW = currentRow.length === 0 ? box.w : currentRowW + gapX + box.w;
+      if (neededW <= availW || currentRow.length === 0) {
+        currentRow.push(box);
+        currentRowW = neededW;
+      } else {
+        rows.push(currentRow);
+        currentRow = [box];
+        currentRowW = box.w;
+      }
+    });
+    if (currentRow.length > 0) rows.push(currentRow);
+    chosenLayout = { rows, capH: measured[0].h, fontSize: minFont, padV, padH };
+  }
+
+  // Position each row centered horizontally and vertically within the safe chamber area
+  const { rows, capH } = chosenLayout;
+  const totalGridH = rows.length * capH + (rows.length - 1) * gapY;
+  const startY = topSafeZone + Math.max(0, (availH - totalGridH) / 2);
+
+  rows.forEach((rowBoxes, rIdx) => {
+    const rowContentW = rowBoxes.reduce((sum, b) => sum + b.w, 0);
+    const dynamicGapX = Math.max(
+      gapX,
+      Math.min(24, (availW - rowContentW) / (rowBoxes.length + 1))
+    );
+    const totalRowSpan = rowContentW + dynamicGapX * (rowBoxes.length - 1);
+    let cursorX = sideMargin + Math.max(0, (availW - totalRowSpan) / 2);
+    const rowY = startY + rIdx * (capH + gapY);
+
+    rowBoxes.forEach(b => {
+      const clampedX = Math.max(sideMargin, Math.min(cw - b.w - sideMargin, cursorX));
+      const clampedY = Math.max(topSafeZone, Math.min(ch - b.h - bottomMargin, rowY));
+
+      b.wordObj.baseX = (clampedX / cw) * 100;
+      b.wordObj.baseY = (clampedY / ch) * 100;
+      b.el.style.left = b.wordObj.baseX.toFixed(2) + '%';
+      b.el.style.top = b.wordObj.baseY.toFixed(2) + '%';
+
+      cursorX += b.w + dynamicGapX;
+    });
+  });
+}
+
+function findFreeSpotForReturnedWord(paneIdx, returnedWordObj) {
+  const m = appState.machines[paneIdx];
+  const chamber = document.getElementById(`glass-chamber-${paneIdx}`);
+  const el = document.getElementById(returnedWordObj.id);
+  if (!chamber || !el) return;
+
+  const cw = chamber.clientWidth || 360;
+  const ch = chamber.clientHeight || 280;
+  const rig = document.getElementById(`claw-rig-${paneIdx}`);
+  const topSafeZone = rig ? Math.max(48, rig.offsetHeight * 0.85 + 6) : ch * 0.28;
+  const bottomLimit = ch - 8;
+  const sideMargin = 8;
+  const w = el.offsetWidth || 80;
+  const h = el.offsetHeight || 36;
+
+  // Check if its original responsive grid slot is still free
+  const origX = (returnedWordObj.baseX / 100) * cw;
+  const origY = (returnedWordObj.baseY / 100) * ch;
+
+  const visibleSiblings = m.wordCapsules
+    .filter(other => other.id !== returnedWordObj.id && !m.collectedWords.some(cwItem => cwItem.id === other.id))
+    .map(other => {
+      const sEl = document.getElementById(other.id);
+      return {
+        x: (other.baseX / 100) * cw,
+        y: (other.baseY / 100) * ch,
+        w: sEl ? sEl.offsetWidth : 80,
+        h: sEl ? sEl.offsetHeight : 36
+      };
+    });
+
+  let bestX = origX;
+  let bestY = origY;
+  let lowestPenalty = Infinity;
+
+  for (let tryIdx = 0; tryIdx < 40; tryIdx++) {
+    const cx = tryIdx === 0
+      ? origX
+      : sideMargin + Math.random() * Math.max(6, cw - w - sideMargin * 2);
+    const cy = tryIdx === 0
+      ? origY
+      : topSafeZone + Math.random() * Math.max(6, bottomLimit - topSafeZone - h);
+
+    let penalty = 0;
+    visibleSiblings.forEach(sib => {
+      const ox = Math.max(0, Math.min(cx + w + 6, sib.x + sib.w) - Math.max(cx - 6, sib.x));
+      const oy = Math.max(0, Math.min(cy + h + 6, sib.y + sib.h) - Math.max(cy - 6, sib.y));
+      penalty += ox * oy;
+    });
+
+    if (penalty < lowestPenalty) {
+      lowestPenalty = penalty;
+      bestX = cx;
+      bestY = cy;
+      if (penalty === 0) break;
+    }
+  }
+
+  returnedWordObj.baseX = (bestX / cw) * 100;
+  returnedWordObj.baseY = (bestY / ch) * 100;
+  el.style.left = returnedWordObj.baseX.toFixed(2) + '%';
+  el.style.top = returnedWordObj.baseY.toFixed(2) + '%';
+}
+
+function startCapsuleFloatingLoop() {
+  if (appState.floatAnimFrame) {
+    cancelAnimationFrame(appState.floatAnimFrame);
+  }
+  function animate(time) {
+    const t = time * 0.0022;
+    const activePanes = (appState.mode === 'student' && appState.studentPlayers === 2) ? [1, 2] : [0];
+    activePanes.forEach(paneIdx => {
+      const m = appState.machines[paneIdx];
+      m.wordCapsules.forEach(w => {
+        const el = document.getElementById(w.id);
+        if (el && !el.classList.contains('collected-hidden') && !el.classList.contains('grabbed')) {
+          const dx = Math.sin(t + w.phase) * 2.0;
+          const dy = Math.cos(t * 1.15 + w.phase) * 2.0;
+          el.style.transform = `translate(${dx}px, ${dy}px)`;
+        }
+      });
+    });
+    appState.floatAnimFrame = requestAnimationFrame(animate);
+  }
+  appState.floatAnimFrame = requestAnimationFrame(animate);
+}
+
+// ==================== INDEPENDENT CLAW ANIMATION & WORD COLLECTION ====================
+function getRestingCableHeight(chamber) {
+  const ch = chamber ? chamber.clientHeight : 280;
+  return Math.max(8, Math.min(18, Math.round(ch * 0.038)));
+}
+
+function resetClawVisuals(paneIdx) {
+  const chamber = document.getElementById(`glass-chamber-${paneIdx}`);
+  const rig = document.getElementById(`claw-rig-${paneIdx}`);
+  const cable = document.getElementById(`claw-cable-${paneIdx}`);
+  const carried = document.getElementById(`claw-carried-slot-${paneIdx}`);
+  if (!rig || !cable || !carried) return;
+
+  rig.style.transition = 'none';
+  rig.style.left = '50%';
+  rig.style.top = '0%';
+  rig.classList.remove('grabbing');
+  cable.style.transition = 'none';
+  cable.style.height = getRestingCableHeight(chamber) + 'px';
+  carried.innerHTML = '';
+}
+
+async function handleWordCapsuleClick(paneIdx, wordId) {
+  const m = appState.machines[paneIdx];
+  if (m.isClawBusy || appState.timeExpired || m.roundSolved) return;
+  if (m.collectedWords.some(cw => cw.id === wordId)) return;
+
+  const wordObj = m.wordCapsules.find(w => w.id === wordId);
+  const capsuleEl = document.getElementById(wordId);
+  if (!wordObj || !capsuleEl) return;
+
+  const token = m.animToken;
+  m.isClawBusy = true;
+
+  const chamber = document.getElementById(`glass-chamber-${paneIdx}`);
+  const rig = document.getElementById(`claw-rig-${paneIdx}`);
+  const cable = document.getElementById(`claw-cable-${paneIdx}`);
+  const carriedSlot = document.getElementById(`claw-carried-slot-${paneIdx}`);
+
+  chamber.querySelectorAll('.word-capsule').forEach(el => el.classList.add('disabled'));
+
+  const chamberRect = chamber.getBoundingClientRect();
+  const capRect = capsuleEl.getBoundingClientRect();
+
+  const restCableH = getRestingCableHeight(chamber);
+  const headEl = rig.querySelector('.claw-head-wrapper');
+  const mountEl = rig.querySelector('.claw-mount');
+  const halfClaw = (rig.offsetWidth || 72) / 2;
+  const mountH = mountEl ? mountEl.offsetHeight : 7;
+  const headH = headEl ? headEl.offsetHeight : (rig.offsetWidth || 72);
+  const capCenterX = (capRect.left - chamberRect.left) + capRect.width / 2;
+  const capTopY = (capRect.top - chamberRect.top);
+  const clampedX = Math.max(halfClaw, Math.min(chamberRect.width - halfClaw, capCenterX));
+  const dropCableHeight = Math.max(
+    restCableH,
+    Math.min(chamberRect.height - mountH - headH - 6, capTopY - mountH - headH * 0.64)
+  );
+
+  const stepMs = appState.mode === 'student' ? 250 : 330;
+
+  // Step 1: Move horizontally toward selected word
+  playSound('clawMove');
+  rig.style.transition = `left ${stepMs}ms cubic-bezier(0.25, 0.8, 0.25, 1)`;
+  rig.style.left = clampedX + 'px';
+  await wait(stepMs + 15);
+  if (m.animToken !== token || appState.timeExpired) return;
+
+  // Step 2: Move downward
+  cable.style.transition = `height ${stepMs}ms ease-in-out`;
+  cable.style.height = dropCableHeight + 'px';
+  await wait(stepMs + 15);
+  if (m.animToken !== token || appState.timeExpired) return;
+
+  // Step 3: Close claw fingers and visually attach word
+  playSound('clawGrab');
+  rig.classList.add('grabbing');
+  capsuleEl.classList.add('grabbed', 'collected-hidden');
+
+  const carriedChip = document.createElement('div');
+  carriedChip.className = `word-capsule ${wordObj.colorClass}`;
+  carriedChip.style.position = 'static';
+  carriedChip.style.fontSize = capsuleEl.style.fontSize || '15px';
+  carriedChip.style.padding = capsuleEl.style.padding || '4px 10px';
+  carriedChip.style.transform = 'scale(0.92)';
+  carriedChip.textContent = wordObj.text;
+  carriedSlot.innerHTML = '';
+  carriedSlot.appendChild(carriedChip);
+  await wait(185);
+  if (m.animToken !== token || appState.timeExpired) return;
+
+  // Step 4: Lift word up to home cable height
+  playSound('clawMove');
+  cable.style.transition = `height ${stepMs}ms ease-out`;
+  cable.style.height = restCableH + 'px';
+  await wait(stepMs + 15);
+  if (m.animToken !== token || appState.timeExpired) return;
+
+  // Step 5: Move toward drop chute
+  rig.style.transition = `left ${stepMs}ms cubic-bezier(0.25, 0.8, 0.25, 1)`;
+  rig.style.left = '22%';
+  await wait(stepMs + 15);
+  if (m.animToken !== token || appState.timeExpired) return;
+
+  // Step 6: Release word into next tray position
+  playSound('placeWord');
+  rig.classList.remove('grabbing');
+  carriedSlot.innerHTML = '';
+  m.collectedWords.push({ id: wordObj.id, text: wordObj.text });
+  renderSentenceTray(paneIdx);
+  await wait(140);
+  if (m.animToken !== token || appState.timeExpired) return;
+
+  // Step 7: Return claw to center home
+  rig.style.transition = 'left 230ms ease';
+  rig.style.left = '50%';
+  await wait(240);
+  if (m.animToken !== token || appState.timeExpired) return;
+
+  // Step 8: Unlock capsule selection
+  m.isClawBusy = false;
+  chamber.querySelectorAll('.word-capsule').forEach(el => el.classList.remove('disabled'));
+}
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// ==================== SENTENCE TRAY, UNDO WORD & CHECK ANSWER ====================
+function renderSentenceTray(paneIdx) {
+  const m = appState.machines[paneIdx];
+  const area = document.getElementById(`tray-words-area-${paneIdx}`);
+  if (!area) return;
+  area.innerHTML = '';
+
+  if (m.collectedWords.length === 0) {
+    area.innerHTML = `<span class="tray-placeholder">${paneIdx === 0 ? 'Tap a word capsule inside the claw machine to grab it!' : 'Tap words to grab!'}</span>`;
+    return;
+  }
+
+  m.collectedWords.forEach(item => {
+    const chip = document.createElement('div');
+    chip.className = 'tray-word-chip';
+    chip.textContent = item.text;
+    area.appendChild(chip);
+  });
+}
+
+function undoLastWord(paneIdx) {
+  const m = appState.machines[paneIdx];
+  if (m.isClawBusy || m.roundSolved || appState.timeExpired) return;
+  if (m.collectedWords.length === 0) return;
+
+  const lastWord = m.collectedWords.pop();
+  const wordObj = m.wordCapsules.find(w => w.id === lastWord.id);
+  const el = document.getElementById(lastWord.id);
+
+  if (wordObj && el) {
+    findFreeSpotForReturnedWord(paneIdx, wordObj);
+    el.classList.remove('collected-hidden', 'grabbed', 'disabled');
+  }
+
+  renderSentenceTray(paneIdx);
+}
+
+function clearSentenceTray(paneIdx) {
+  const m = appState.machines[paneIdx];
+  if (m.isClawBusy || m.roundSolved || appState.timeExpired) return;
+  if (m.collectedWords.length === 0) return;
+
+  m.collectedWords = [];
+  const chamber = document.getElementById(`glass-chamber-${paneIdx}`);
+  if (chamber) {
+    chamber.querySelectorAll('.word-capsule').forEach(el => {
+      el.classList.remove('collected-hidden', 'grabbed', 'disabled');
+    });
+  }
+  arrangeWordCapsulesResponsively(paneIdx);
+  renderSentenceTray(paneIdx);
+}
+
+function resetSingleArenaRound() {
+  const m = appState.machines[0];
+  if (m.isClawBusy) return;
+  loadMachineRound(0, m.roundIndex);
+}
+
+function checkSentenceAnswer(paneIdx) {
+  const m = appState.machines[paneIdx];
+  if (m.isClawBusy || appState.timeExpired || m.roundSolved) return;
+
+  if (m.collectedWords.length === 0) {
+    if (paneIdx === 0) {
+      showFeedbackBanner('⚠️ EMPTY TRAY', 'Grab some words from the claw machine first!', '#f77f00');
+    } else {
+      showPlayerInlineToast(paneIdx, 'Grab words first!', '#f77f00');
+    }
+    return;
+  }
+
+  const builtSentence = m.collectedWords.map(w => w.text).join(' ').trim();
+  const target = m.targetSentence.trim();
+
+  if (builtSentence === target) {
+    m.roundSolved = true;
+    m.attemptedRounds++;
+    m.correctCount++;
+    playSound('correct');
+
+    if (appState.mode === 'teaching') {
+      openRewardModal();
+    } else {
+      m.score += 2;
+      if (paneIdx === 0) {
+        document.getElementById('hud-single-score').textContent = `SCORE: ${m.score}`;
+        showFeedbackBanner('🎉 CORRECT! +2 POINTS', 'Loading next sentence...', '#2b9348');
+        setTimeout(() => {
+          closeFeedbackBanner();
+          if (!appState.timeExpired) {
+            loadMachineRound(0, m.roundIndex + 1);
+          }
+        }, 850);
+      } else {
+        document.getElementById(`p${paneIdx}-score-badge`).textContent = `PLAYER ${paneIdx}: ${m.score} POINTS`;
+        showPlayerInlineToast(paneIdx, '✅ +2 POINTS!', '#2b9348');
+        setTimeout(() => {
+          if (!appState.timeExpired) {
+            loadMachineRound(paneIdx, m.roundIndex + 1);
+          }
+        }, 700);
+      }
+    }
+  } else {
+    playSound('wrong');
+    if (appState.mode === 'student') {
+      m.attemptedRounds++;
+    }
+    if (paneIdx === 0) {
+      showFeedbackBanner('🤔 NOT QUITE!', 'Check the word order! Use UNDO or CLEAR to fix your sentence.', '#e63946');
+    } else {
+      showPlayerInlineToast(paneIdx, '❌ Try Again!', '#e63946');
+    }
+  }
+}
+
+function showPlayerInlineToast(paneIdx, text, bgColor) {
+  const el = document.getElementById(`toast-p${paneIdx}`);
+  if (!el) return;
+  el.textContent = text;
+  el.style.backgroundColor = bgColor;
+  el.classList.add('show');
+  clearTimeout(el._hideTimer);
+  el._hideTimer = setTimeout(() => {
+    el.classList.remove('show');
+  }, 1100);
+}
+
+function showFeedbackBanner(title, msg, color) {
+  const banner = document.getElementById('feedback-banner');
+  const titleEl = document.getElementById('feedback-title');
+  const msgEl = document.getElementById('feedback-msg');
+  titleEl.textContent = title;
+  titleEl.style.color = color || '#2b9348';
+  msgEl.textContent = msg;
+  banner.style.borderColor = color || '#ffca3a';
+  banner.classList.add('show');
+}
+
+function closeFeedbackBanner() {
+  document.getElementById('feedback-banner').classList.remove('show');
+}
+
+// ==================== TOY REWARD & SECRET POINTS (Teaching Mode Only) ====================
+function openRewardModal() {
+  const grid = document.getElementById('toys-grid');
+  const continueArea = document.getElementById('reward-continue-area');
+  grid.innerHTML = '';
+  continueArea.style.display = 'none';
+
+  const toyIndices = shuffleArray([1, 2, 3, 4, 5]).slice(0, 3);
+  let toyChosen = false;
+
+  toyIndices.forEach(num => {
+    const card = document.createElement('div');
+    card.className = 'toy-card';
+    card.innerHTML = `
+      <img src="t${num}.png" alt="Toy Prize ${num}">
+      <div class="toy-points-reveal">? PTS</div>
+    `;
+
+    card.addEventListener('click', () => {
+      if (toyChosen) return;
+      toyChosen = true;
+      playSound('reward');
+
+      const minP = appState.minPoints;
+      const maxP = appState.maxPoints;
+      const pts = Math.floor(Math.random() * (maxP - minP + 1)) + minP;
+
+      card.querySelector('.toy-points-reveal').textContent = `+${pts} PTS!`;
+      card.style.background = 'linear-gradient(180deg, #d8f3dc 0%, #95d5b2 100%)';
+      card.style.borderColor = '#2b9348';
+      card.style.transform = 'scale(1.06)';
+
+      document.querySelectorAll('.toy-card').forEach(c => c.classList.add('locked'));
+
+      appState.machines[0].rewardClaimed = true;
+      continueArea.style.display = 'block';
+    });
+
+    grid.appendChild(card);
+  });
+
+  openModal('reward-modal');
+}
+
+function finishRewardSelection() {
+  closeModal('reward-modal');
+  const letsLearnBtn = document.getElementById('btn-lets-learn');
+  letsLearnBtn.disabled = false;
+  letsLearnBtn.classList.add('btn-glow-active');
+}
+
+// ==================== FULLSCREEN LET'S LEARN TEACHING WINDOW ====================
+function openTeachingBoard() {
+  const m = appState.machines[0];
+  if (appState.mode !== 'teaching' || !m.rewardClaimed) return;
+
+  const clueArea = document.getElementById('tb-clue-area');
+  const targetEl = document.getElementById('tb-target-sentence');
+
+  updatePresentedCounterUI();
+  clueArea.innerHTML = '';
+
+  if (m.currentEntry.type === 'single') {
+    const img = document.createElement('img');
+    img.src = m.clueImage || '';
+    img.alt = 'Lesson Picture Clue';
+    img.onerror = () => { img.style.display = 'none'; };
+    clueArea.appendChild(img);
+  } else {
+    const clueDiv = document.createElement('div');
+    clueDiv.className = 'tb-clue-text';
+    clueDiv.textContent = m.clueSentence;
+    clueArea.appendChild(clueDiv);
+  }
+
+  targetEl.textContent = m.targetSentence;
+
+  document.getElementById('teaching-board-modal').classList.add('open');
+  resizeTeachingBoardCanvas();
+  redrawStrokes();
+}
+
+function closeTeachingBoard() {
+  document.getElementById('teaching-board-modal').classList.remove('open');
+}
+
+function advanceFromTeachingBoard() {
+  closeTeachingBoard();
+  clearCanvas();
+
+  appState.presentedCount = Math.min(appState.teachingQueue.length, appState.presentedCount + 1);
+  updatePresentedCounterUI();
+
+  const nextIdx = appState.machines[0].roundIndex + 1;
+  if (nextIdx < appState.teachingQueue.length) {
+    loadMachineRound(0, nextIdx);
+  } else {
+    showTeachingCompleteModal();
+  }
+}
+
+// ==================== PEN TOOL (Inside LET'S LEARN Window Only, Default 3px) ====================
+const tbPen = {
+  color: '#111827',
+  size: 3,
+  strokes: [],
+  currentStroke: null,
+  isDrawing: false
+};
+
+function initTeachingBoardCanvas() {
+  const canvas = document.getElementById('tb-canvas');
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    const rect = canvas.getBoundingClientRect();
+    const normX = (e.clientX - rect.left) / rect.width;
+    const normY = (e.clientY - rect.top) / rect.height;
+
+    tbPen.isDrawing = true;
+    tbPen.currentStroke = {
+      color: tbPen.color,
+      size: tbPen.size,
+      points: [{ x: normX, y: normY }]
+    };
+    tbPen.strokes.push(tbPen.currentStroke);
+    redrawStrokes();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!tbPen.isDrawing || !tbPen.currentStroke) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const normX = (e.clientX - rect.left) / rect.width;
+    const normY = (e.clientY - rect.top) / rect.height;
+    tbPen.currentStroke.points.push({ x: normX, y: normY });
+    redrawStrokes();
+  });
+
+  const endStroke = (e) => {
+    if (!tbPen.isDrawing) return;
+    tbPen.isDrawing = false;
+    tbPen.currentStroke = null;
+    if (canvas.hasPointerCapture(e.pointerId)) {
+      canvas.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
+}
+
+function resizeTeachingBoardCanvas() {
+  const canvas = document.getElementById('tb-canvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  redrawStrokes();
+}
+
+function selectPenColor(el) {
+  document.querySelectorAll('#tb-pen-swatches .swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  tbPen.color = el.dataset.color;
+}
+
+function updatePenSize(val) {
+  tbPen.size = parseInt(val, 10);
+  document.getElementById('tb-pen-size-val').textContent = `${val}px`;
+}
+
+function redrawStrokes() {
+  const canvas = document.getElementById('tb-canvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, rect.width, rect.height);
+
+  tbPen.strokes.forEach(stroke => {
+    if (stroke.points.length === 0) return;
+    ctx.strokeStyle = stroke.color;
+    ctx.fillStyle = stroke.color;
+    ctx.lineWidth = stroke.size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (stroke.points.length === 1) {
+      const p = stroke.points[0];
+      ctx.beginPath();
+      ctx.arc(p.x * rect.width, p.y * rect.height, stroke.size / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(stroke.points[0].x * rect.width, stroke.points[0].y * rect.height);
+    for (let i = 1; i < stroke.points.length; i++) {
+      const p0 = stroke.points[i - 1];
+      const p1 = stroke.points[i];
+      const midX = ((p0.x + p1.x) / 2) * rect.width;
+      const midY = ((p0.y + p1.y) / 2) * rect.height;
+      ctx.quadraticCurveTo(p0.x * rect.width, p0.y * rect.height, midX, midY);
+    }
+    const last = stroke.points[stroke.points.length - 1];
+    ctx.lineTo(last.x * rect.width, last.y * rect.height);
+    ctx.stroke();
+  });
+}
+
+function undoStroke() {
+  tbPen.strokes.pop();
+  redrawStrokes();
+}
+
+function clearCanvas() {
+  tbPen.strokes = [];
+  redrawStrokes();
+}
+
+// ==================== GAME COMPLETION & GAME OVER MODALS ====================
+function showTeachingCompleteModal() {
+  playSound('complete');
+  const returnGameBtn = document.getElementById('btn-return-game-screen');
+  if (returnGameBtn) returnGameBtn.style.display = 'none';
+  document.getElementById('gameover-title').textContent = '🎓 ALL TEACHING ROUNDS COMPLETE!';
+  document.getElementById('gameover-summary').innerHTML = `
+    <div style="font-size:1.45rem; font-weight:700; color:#2b9348;">
+      Presented: ${appState.presentedCount} / ${appState.teachingQueue.length} Sentences
+    </div>
+    <p style="margin-top:8px;">Return to the main menu to start a new shuffled session.</p>
+  `;
+  openModal('gameover-modal');
+}
+
+function showStudentGameOverModal() {
+  const titleEl = document.getElementById('gameover-title');
+  const summaryEl = document.getElementById('gameover-summary');
+  const returnGameBtn = document.getElementById('btn-return-game-screen');
+  if (returnGameBtn) returnGameBtn.style.display = 'inline-flex';
+
+  if (appState.studentPlayers === 1) {
+    const m = appState.machines[0];
+    const effectiveRounds = Math.max(m.attemptedRounds, m.correctCount);
+    const maxPossiblePts = effectiveRounds * 2;
+    const accuracy = effectiveRounds > 0 ? Math.round((m.correctCount / effectiveRounds) * 100) : 0;
+
+    titleEl.textContent = 'GAME OVER!';
+    summaryEl.innerHTML = `
+      <div style="font-family:'Fredoka',sans-serif; font-size:1.25rem; color:#475569;">YOUR FINAL SCORE</div>
+      <div style="font-family:'Fredoka',sans-serif; font-size:2.4rem; font-weight:700; color:#2b9348; margin:6px 0;">
+        SCORE: ${m.score} / ${maxPossiblePts}
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; background:#fff; padding:10px; border-radius:14px; border:2px solid #cbd5e1;">
+        <div><strong>Correct:</strong><br>${m.correctCount}</div>
+        <div><strong>Attempted:</strong><br>${effectiveRounds}</div>
+        <div><strong>Accuracy:</strong><br>${accuracy}%</div>
+      </div>
+    `;
+  } else {
+    const p1 = appState.machines[1];
+    const p2 = appState.machines[2];
+
+    const p1Eff = Math.max(p1.attemptedRounds, p1.correctCount);
+    const p2Eff = Math.max(p2.attemptedRounds, p2.correctCount);
+    const p1Acc = p1Eff > 0 ? Math.round((p1.correctCount / p1Eff) * 100) : 0;
+    const p2Acc = p2Eff > 0 ? Math.round((p2.correctCount / p2Eff) * 100) : 0;
+
+    let winnerText = '';
+    let p1Win = false;
+    let p2Win = false;
+
+    if (p1.score > p2.score) {
+      winnerText = '🏆 PLAYER 1 WINS! 🏆';
+      p1Win = true;
+    } else if (p2.score > p1.score) {
+      winnerText = '🏆 PLAYER 2 WINS! 🏆';
+      p2Win = true;
+    } else {
+      winnerText = "🤝 IT'S A TIE! 🤝";
+    }
+
+    titleEl.textContent = 'GAME OVER!';
+    summaryEl.innerHTML = `
+      <div class="winner-trophy-badge">${winnerText}</div>
+      <div class="two-p-results-grid">
+        <div class="p-result-card ${p1Win ? 'winner-highlight' : ''}">
+          <div style="font-family:'Fredoka',sans-serif; font-weight:700; color:#e63946; font-size:1.2rem;">
+            ${p1Win ? '👑 ' : ''}PLAYER 1 SCORE
+          </div>
+          <div class="p-result-score-big">${p1.score} PTS</div>
+          <div>Correct: <strong>${p1.correctCount}</strong></div>
+          <div>Attempted: <strong>${p1Eff}</strong></div>
+          <div>Accuracy: <strong>${p1Acc}%</strong></div>
+        </div>
+        <div class="p-result-card ${p2Win ? 'winner-highlight' : ''}">
+          <div style="font-family:'Fredoka',sans-serif; font-weight:700; color:#1982c4; font-size:1.2rem;">
+            ${p2Win ? '👑 ' : ''}PLAYER 2 SCORE
+          </div>
+          <div class="p-result-score-big">${p2.score} PTS</div>
+          <div>Correct: <strong>${p2.correctCount}</strong></div>
+          <div>Attempted: <strong>${p2Eff}</strong></div>
+          <div>Accuracy: <strong>${p2Acc}%</strong></div>
+        </div>
+      </div>
+    `;
+  }
+
+  openModal('gameover-modal');
+}
+
+function replayCurrentMode() {
+  closeModal('gameover-modal');
+  if (appState.mode === 'teaching') {
+    startTeachingMode();
+  } else {
+    startStudentGame();
+  }
+}
+
+function returnToStudentGameScreen() {
+  stopStudentTimer();
+  closeModal('gameover-modal');
+  closeFeedbackBanner();
+  appState.timeExpired = true;
+  appState.machines.forEach((m, idx) => {
+    m.animToken++;
+    m.isClawBusy = false;
+    resetClawVisuals(idx);
+  });
+  openStudentSetup(true);
+}
+
+async function confirmReturnToStudentSetup() {
+  if (appState.mode !== 'student') return;
+  if (!appState.timeExpired) {
+    const ok = await showArcadeDialog({
+      title: '🕹️ LEAVE CURRENT GAME?',
+      message: 'Leave the current game and return to the Student Game setup screen?',
+      okText: 'YES, LEAVE',
+      okClass: 'btn-orange',
+      showCancel: true,
+      cancelText: 'STAY'
+    });
+    if (!ok) return;
+  }
+  returnToStudentGameScreen();
+}
+
+function confirmExitToMenu() {
+  stopStudentTimer();
+  closeFeedbackBanner();
+  clearCanvas();
+  document.body.classList.remove('enforce-landscape');
+  switchScreen('menu-screen');
+}
+
+function returnToMainMenu() {
+  closeModal('gameover-modal');
+  confirmExitToMenu();
+}
+
+// ==================== UTILITIES ====================
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+</script>
+</body>
+</html>
